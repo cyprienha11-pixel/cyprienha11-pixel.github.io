@@ -1854,11 +1854,98 @@ function goHome() {
 
 /* MARKETPLACE */
 
-function showMarketplace() {
+/* MARKETPLACE */
+
+async function showMarketplace() {
+
   showView("marketplaceView");
+
+  await loadProductsFromNeon();
+
 }
 
+/* LOAD PRODUCTS FROM NEON */
 
+async function loadProductsFromNeon() {
+
+  try {
+
+    const response = await fetch(
+      BACKEND_URL + "/api/products"
+    );
+
+    if (!response.ok) {
+      throw new Error("Could not load products");
+    }
+
+    const data = await response.json();
+
+    if (!data.success || !Array.isArray(data.products)) {
+      throw new Error("Invalid products response");
+    }
+
+    const databaseProducts = {};
+
+    data.products.forEach(function(product) {
+
+      databaseProducts[product.id] = product;
+
+    });
+
+    const productCards = document.querySelectorAll(
+      "#marketplaceView .product"
+    );
+
+    productCards.forEach(function(card) {
+
+      const button = card.querySelector("button[onclick]");
+
+      if (!button) return;
+
+      const match = button.getAttribute("onclick").match(
+        /showProduct\(['"]([^'"]+)['"]\)/
+      );
+
+      if (!match) return;
+
+      const frontendId = match[1];
+
+      const databaseId =
+        frontendId === "super5k" ? "super" : frontendId;
+
+      const databaseProduct = databaseProducts[databaseId];
+
+      if (!databaseProduct || !databaseProduct.active) {
+
+        card.style.display = "none";
+        return;
+
+      }
+
+      card.style.display = "";
+
+      const localProduct = PRODUCTS[frontendId];
+
+      if (!localProduct) return;
+
+      localProduct.price = Number(databaseProduct.price);
+
+      const priceElement = card.querySelector(".price");
+
+      if (priceElement) {
+        priceElement.textContent =
+          formatRWF(localProduct.price);
+      }
+
+    });
+
+  } catch (error) {
+
+    console.error("Neon products error:", error);
+
+  }
+
+}
 /* PRODUCT DETAILS */
 
 function showProduct(productId) {
