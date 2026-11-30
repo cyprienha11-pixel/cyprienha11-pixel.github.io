@@ -2354,7 +2354,45 @@ function showAgentDashboard() {
 }
 
 
-function renderAgentDashboard() {
+async function renderAgentDashboard() {
+        if (currentAccessToken) {
+    try {
+      const response = await fetch(
+        `${BACKEND_URL}/api/agents/sales`,
+        {
+          headers: {
+            "Authorization": `Bearer ${currentAccessToken}`
+          }
+        }
+      );
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.error || "Failed to load sales.");
+      }
+
+      if (Array.isArray(data.sales)) {
+        agentSales = data.sales.map(function(sale) {
+          return {
+            id: sale.id,
+            productId: sale.product_id,
+            productName: sale.product_name,
+            quantity: Number(sale.quantity),
+            salesValue: Number(sale.sales_value),
+            commission: Number(sale.commission),
+            status: sale.status,
+            createdAt: sale.created_at
+          };
+        });
+
+        saveData();
+      }
+
+    } catch (error) {
+      console.error("Could not load sales from Neon:", error);
+    }
+  }
 
   const approved = agentApplications.filter(function(item) {
     return item.status === "APPROVED";
@@ -2568,95 +2606,165 @@ async function submitAgentSale() {
 
 }
 
+/* BUSINESS SALES - LOAD AND VERIFY FROM NEON */
 
-/* BUSINESS SALES */
-
-function renderBusinessSales() {
+async function renderBusinessSales() {
 
   const salesList = document.getElementById("businessSalesList");
 
   if (!salesList) return;
 
-  if (agentSales.length === 0) {
+  if (!currentAccessToken) {
     salesList.innerHTML =
-      "<p class='small'>No sales submitted yet.</p>";
+      "<p class='small'>Please login with Pi Network first.</p>";
     return;
   }
 
-  let html = "";
+  salesList.innerHTML =
+    "<p class='small'>Loading sales from Neon...</p>";
 
-  agentSales.forEach(function(sale) {
+  try {
 
-    html += `
-      <div class="card">
-
-        <h3>${escapeHTML(sale.productName)}</h3>
-
-        <p>Quantity: ${sale.quantity} KG</p>
-
-        <p>Commission: ${formatRWF(sale.commission)}</p>
-
-        <p>Status: <strong>${escapeHTML(sale.status)}</strong></p>
-
-        ${
-          sale.status === "PENDING"
-          ? `
-            <button onclick="approveAgentSale('${sale.id}')">
-              ✅ APPROVE SALE
-            </button>
-
-            <button class="secondary" onclick="rejectAgentSale('${sale.id}')">
-              ❌ REJECT SALE
-            </button>
-          `
-          : ""
+    const response = await fetch(
+      `${BACKEND_URL}/api/admin/agents/sales`,
+      {
+        method: "GET",
+        headers: {
+          "Authorization": `Bearer ${currentAccessToken}`
         }
+      }
+    );
 
-      </div>
-    `;
+    const data = await response.json();
 
-  });
+    if (!response.ok) {
+      throw new Error(data.error || "Failed to load sales.");
+    }
 
-  salesList.innerHTML = html;
+    const sales = data.sales || [];
+
+    if (sales.length === 0) {
+      salesList.innerHTML =
+        "<p class='small'>No sales submitted yet.</p>";
+      return;
+    }
+
+    let html = "";
+
+    sales.forEach(function(sale) {
+
+      html += `
+        <div class="card">
+
+          <h3>${escapeHTML(sale.product_name)}</h3>
+
+          <p>Agent: ${escapeHTML(sale.pi_username)}</p>
+
+          <p>Quantity: ${Number(sale.quantity)} KG</p>
+
+          <p>Commission: ${formatRWF(sale.commission)}</p>
+
+          <p>
+            Status:
+            <strong>${escapeHTML(sale.status)}</strong>
+          </p>
+
+          ${
+            sale.status === "PENDING"
+            ? `
+              <button class="primary"
+                onclick="approveAgentSale('${sale.id}')">
+                ✅ APPROVE SALE
+              </button>
+
+              <button class="secondary"
+                onclick="rejectAgentSale('${sale.id}')">
+                ❌ REJECT SALE
+              </button>
+            `
+            : ""
+          }
+
+        </div>
+      `;
+
+    });
+
+    salesList.innerHTML = html;
+
+  } catch (error) {
+
+    console.error("Business Sales Error:", error);
+
+    salesList.innerHTML =
+      "<p class='small'>❌ " +
+      escapeHTML(error.message) +
+      "</p>";
+
+  }
+
+}
+
+
+async function updateAgentSaleStatus(saleId, newStatus) {
+
+  if (!currentAccessToken) {
+    alert("Please login with Pi Network first.");
+    return;
+  }
+
+  const confirmed = confirm(
+    "Are you sure you want to " +
+    newStatus.toLowerCase() +
+    " this sale?"
+  );
+
+  if (!confirmed) return;
+
+  try {
+
+    const response = await fetch(
+      `${BACKEND_URL}/api/admin/agents/sales/${encodeURIComponent(saleId)}/status`,
+      {
+        method: "PATCH",
+        headers: {
+          "Content-Type": "application/json",
+          "Authorization": `Bearer ${currentAccessToken}`
+        },
+        body: JSON.stringify({
+          status: newStatus
+        })
+      }
+    );
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(data.error || "Sale status update failed.");
+    }
+
+    alert("✅ Sale successfully " + newStatus.toLowerCase() + "!");
+
+    await renderBusinessSales();
+
+  } catch (error) {
+
+    console.error("Sale Status Error:", error);
+
+    alert("❌ " + error.message);
+
+  }
 
 }
 
 
 function approveAgentSale(saleId) {
-
-  const sale = agentSales.find(function(item) {
-    return item.id === saleId;
-  });
-
-  if (!sale || sale.status !== "PENDING") return;
-
-  sale.status = "VERIFIED";
-
-  saveData();
-
-  renderBusinessSales();
-
-  alert("✅ Sale verified successfully!");
-
+  updateAgentSaleStatus(saleId, "VERIFIED");
 }
 
 
 function rejectAgentSale(saleId) {
-
-  const sale = agentSales.find(function(item) {
-    return item.id === saleId;
-  });
-
-  if (!sale || sale.status !== "PENDING") return;
-
-  sale.status = "REJECTED";
-
-  saveData();
-
-  renderBusinessSales();
-
-  alert("❌ Sale rejected.");
-
+  updateAgentSaleStatus(saleId, "REJECTED");
 }
 
 
