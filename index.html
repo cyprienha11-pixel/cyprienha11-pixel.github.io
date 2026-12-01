@@ -750,7 +750,6 @@ hr{
 <!-- =====================================
      ORDER REVIEW VIEW
 ===================================== -->
-
 <div id="orderReviewView" class="hidden">
 
   <div class="card">
@@ -1357,6 +1356,7 @@ successfully to AMANA HUB.
 
 
 <!-- BUSINESS DASHBOARD -->
+<!-- BUSINESS DASHBOARD -->
 
 <div id="businessDashboardView" class="hidden">
 
@@ -1365,7 +1365,7 @@ successfully to AMANA HUB.
     <h2>🏢 Business Dashboard</h2>
 
     <p class="small">
-      Review and manage Agent Applications and Sales.
+      Review and manage Agent Applications, Sales and Customer Orders.
     </p>
 
     <div class="status warning">
@@ -1374,46 +1374,31 @@ successfully to AMANA HUB.
 
   </div>
 
-
   <div class="dashboard-grid">
 
     <div class="dashboard-stat">
-
       <div class="small">Total Applications</div>
-
       <strong id="totalApplications">0</strong>
-
     </div>
 
-
     <div class="dashboard-stat">
-
       <div class="small">Pending Review</div>
-
       <strong id="pendingApplications">0</strong>
-
     </div>
 
-
     <div class="dashboard-stat">
-
       <div class="small">Approved</div>
-
       <strong id="approvedApplications">0</strong>
-
     </div>
 
-
     <div class="dashboard-stat">
-
       <div class="small">Rejected</div>
-
       <strong id="rejectedApplications">0</strong>
-
     </div>
 
   </div>
 
+  <!-- AGENT APPLICATIONS -->
 
   <div class="card">
 
@@ -1429,6 +1414,7 @@ successfully to AMANA HUB.
 
   </div>
 
+  <!-- AGENT SALES -->
 
   <div class="card">
 
@@ -1448,6 +1434,27 @@ successfully to AMANA HUB.
 
   </div>
 
+  <!-- CUSTOMER ORDERS -->
+
+  <div class="card">
+
+    <h3>🧾 Customer Orders</h3>
+
+    <p class="small">
+      Review and manage customer TEST orders.
+    </p>
+
+    <div id="businessOrdersList">
+
+      <p class="small">
+        Customer orders will appear here.
+      </p>
+
+    </div>
+
+  </div>
+
+  <!-- BUSINESS OPPORTUNITIES -->
 
   <div class="card">
 
@@ -1457,7 +1464,6 @@ successfully to AMANA HUB.
       Products and Agent Opportunities will be managed here.
     </p>
 
-
     <button
       class="primary"
       onclick="comingSoon('Business Product Management')">
@@ -1465,7 +1471,6 @@ successfully to AMANA HUB.
       📦 Manage Products
 
     </button>
-
 
     <button
       class="secondary"
@@ -1477,6 +1482,7 @@ successfully to AMANA HUB.
 
   </div>
 
+  <!-- BACK HOME -->
 
   <button
     class="secondary"
@@ -1487,6 +1493,8 @@ successfully to AMANA HUB.
   </button>
 
 </div>
+
+    
 
 
 
@@ -2912,11 +2920,146 @@ function rejectAgentSale(saleId) {
 function showBusinessDashboard() {
   showView("businessDashboardView");
 }
+    /* CUSTOMER ORDERS - LOAD FROM NEON */
+
+async function renderBusinessOrders() {
+
+  const ordersList = document.getElementById("businessOrdersList");
+
+  if (!ordersList) return;
+
+  if (!currentAccessToken) {
+
+    ordersList.innerHTML =
+      "<p class='small'>Please login with Pi Network first.</p>";
+
+    return;
+  }
+
+  ordersList.innerHTML =
+    "<p class='small'>Loading customer orders from Neon...</p>";
+
+  try {
+
+    const response = await fetch(
+      `${BACKEND_URL}/api/admin/orders`,
+      {
+        method: "GET",
+        headers: {
+          "Authorization": `Bearer ${currentAccessToken}`
+        }
+      }
+    );
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(data.error || "Failed to load customer orders.");
+    }
+
+    const orders = data.orders || [];
+
+    if (orders.length === 0) {
+
+      ordersList.innerHTML =
+        "<p class='small'>No customer orders yet.</p>";
+
+      return;
+    }
+
+    let html = "";
+
+    orders.forEach(function(order) {
+
+      let itemsHTML = "";
+
+      const items = Array.isArray(order.items)
+        ? order.items
+        : [];
+
+      items.forEach(function(item) {
+
+        itemsHTML += `
+          <p class="small">
+            📦 ${escapeHTML(item.productName || item.product_name || "Product")}
+            × ${Number(item.quantity || 0)}
+          </p>
+        `;
+
+      });
+
+      html += `
+        <div class="card">
+
+          <h3>🧾 ${escapeHTML(order.id)}</h3>
+
+          <p>
+            <strong>Customer:</strong>
+            ${escapeHTML(order.customer)}
+          </p>
+
+          <p>
+            📱 ${escapeHTML(order.phone)}
+          </p>
+
+          <p>
+            📍 ${escapeHTML(order.location)}
+          </p>
+
+          <hr>
+
+          <strong>Ordered Products:</strong>
+
+          ${itemsHTML || "<p class='small'>No product details.</p>"}
+
+          <hr>
+
+          <p>
+            <strong>Total:</strong>
+            <span class="price">
+              ${formatRWF(order.total)}
+            </span>
+          </p>
+
+          <p>
+            <strong>Status:</strong>
+            ${escapeHTML(order.status)}
+          </p>
+
+          <p class="small">
+            Pi Username: ${escapeHTML(order.pi_username)}
+          </p>
+
+          <p class="small">
+            Date: ${escapeHTML(order.created_at)}
+          </p>
+
+        </div>
+      `;
+
+    });
+
+    ordersList.innerHTML = html;
+
+  } catch (error) {
+
+    console.error("Customer Orders Error:", error);
+
+    ordersList.innerHTML =
+      "<p class='small'>❌ " +
+      escapeHTML(error.message) +
+      "</p>";
+
+  }
+
+}  
 
 // BUSINESS DASHBOARD - LOAD APPLICATIONS FROM NEON
 async function renderBusinessDashboard() {
 
   renderBusinessSales();
+
+  renderBusinessOrders();
 
   const list = document.getElementById("businessApplicationsList");
 
