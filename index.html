@@ -2146,11 +2146,137 @@ function removeFromCart(index) {
 
 
 /* ORDER */
-function showOrders() {
+/* SHOW CUSTOMER ORDER DETAILS */
 
-  showView("ordersView");
+async function showOrderDetails(orderId) {
 
-}      
+  const box = document.getElementById("orderDetailsBox");
+
+  if (!box) {
+    alert("Order Details section not found.");
+    return;
+  }
+
+  if (!currentAccessToken) {
+    alert("Please login with Pi first.");
+    return;
+  }
+
+  box.innerHTML =
+    "<p class='small'>Loading order details...</p>";
+
+  showView("orderDetailsView");
+
+  try {
+
+    const response = await fetch(
+      `${BACKEND_URL}/api/orders`,
+      {
+        method: "GET",
+        headers: {
+          "Authorization": `Bearer ${currentAccessToken}`
+        }
+      }
+    );
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(data.error || "Failed to load order.");
+    }
+
+    const orders = data.orders || [];
+
+    const order = orders.find(function(item) {
+      return item.id === orderId;
+    });
+
+    if (!order) {
+      box.innerHTML =
+        "<p class='small'>Order not found.</p>";
+      return;
+    }
+
+    let html = `
+      <h3>🧾 ${escapeHTML(order.id)}</h3>
+
+      <p>
+        Customer:
+        ${escapeHTML(order.customer || "")}
+      </p>
+
+      <hr>
+
+      <h3>📦 Ordered Products</h3>
+    `;
+
+    const items = Array.isArray(order.items)
+      ? order.items
+      : [];
+
+    items.forEach(function(item) {
+
+      const quantity = Number(item.quantity) || 0;
+      const price = Number(item.price) || 0;
+
+      const subtotal = Number(item.total) ||
+        (price * quantity);
+
+      html += `
+        <div class="card">
+
+          <h3>
+            📦 ${escapeHTML(item.productName || "Product")}
+          </h3>
+
+          <p>
+            Quantity:
+            ${quantity}
+          </p>
+
+          <p>
+            Price:
+            ${formatRWF(price)}
+          </p>
+
+          <p>
+            Subtotal:
+            <strong>${formatRWF(subtotal)}</strong>
+          </p>
+
+        </div>
+      `;
+
+    });
+
+    html += `
+      <hr>
+
+      <h3>Total: ${formatRWF(order.total)}</h3>
+
+      <p>
+        Status:
+        <strong>${escapeHTML(order.status || "")}</strong>
+      </p>
+
+      <p class="small">
+        Order Date:
+        ${escapeHTML(order.created_at || "")}
+      </p>
+    `;
+
+    box.innerHTML = html;
+
+  } catch (error) {
+
+    console.error("Order details error:", error);
+
+    box.innerHTML =
+      "<p class='small'>Unable to load order details.</p>";
+
+  }
+
+}    
 
 function startOrder() {
 
@@ -2371,7 +2497,14 @@ async function submitTestOrder() {
 }
 
 /* ORDERS */
+      
+/* SHOW CUSTOMER ORDERS */
 
+function showOrders() {
+
+  showView("ordersView");
+
+}
 async function renderOrders() {
 
   const container = document.getElementById("ordersList");
