@@ -2495,9 +2495,8 @@ async function submitTestOrder() {
   }
 
 }
-
 /* ORDERS */
-      
+
 /* SHOW CUSTOMER ORDERS */
 
 function showOrders() {
@@ -2505,6 +2504,10 @@ function showOrders() {
   showView("ordersView");
 
 }
+
+
+/* RENDER CUSTOMER ORDERS */
+
 async function renderOrders() {
 
   const container = document.getElementById("ordersList");
@@ -2512,8 +2515,10 @@ async function renderOrders() {
   if (!container) return;
 
   if (!currentAccessToken) {
+
     container.innerHTML =
       "<p class='small'>Please login with Pi to view your orders.</p>";
+
     return;
   }
 
@@ -2579,6 +2584,13 @@ async function renderOrders() {
             ${escapeHTML(orderDate)}
           </p>
 
+          <button
+            class="primary"
+            data-order-id="${escapeHTML(order.id)}"
+            onclick="showOrderDetails(this.dataset.orderId)">
+            📦 View Order Details
+          </button>
+
         </div>
       `;
 
@@ -2596,6 +2608,7 @@ async function renderOrders() {
   }
 
 }
+
 /* AGENT APPLICATION */
 async function submitAgentApplication() {
 
