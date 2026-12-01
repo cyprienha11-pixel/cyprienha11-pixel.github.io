@@ -792,8 +792,8 @@ hr{
       </h2>
 
       <p>
-        Your order has been recorded
-        locally for demonstration.
+        Your TEST order has been saved
+successfully to AMANA HUB.
       </p>
 
     </div>
@@ -2229,19 +2229,26 @@ function reviewOrder() {
   showView("orderReviewView");
 
 }
-      /* SUBMIT TEST ORDER */
+/* SUBMIT TEST ORDER - SAVE TO NEON */
 
-function submitTestOrder() {
+async function submitTestOrder() {
 
   if (cart.length === 0) {
     alert("Cart is empty.");
     return;
   }
 
-  const name = document.getElementById("orderName");
+  if (!currentAccessToken) {
+    alert("Please login with Pi first.");
+    return;
+  }
+
+    const name = document.getElementById("orderName");
   const phone = document.getElementById("orderPhone");
   const location = document.getElementById("orderLocation");
+  const notes = document.getElementById("orderNotes");
 
+  const customerNotes = notes ? notes.value.trim() : "";
   const customerName = name ? name.value.trim() : "";
   const customerPhone = phone ? phone.value.trim() : "";
   const customerLocation = location ? location.value.trim() : "";
@@ -2276,6 +2283,7 @@ function submitTestOrder() {
     customer: customerName,
     phone: customerPhone,
     location: customerLocation,
+    notes: customerNotes,
     items: items,
     total: total,
     status: "TEST SUBMITTED",
@@ -2283,37 +2291,76 @@ function submitTestOrder() {
 
   };
 
-  testOrders.unshift(order);
+  try {
 
-  const orderNumber = document.getElementById("submittedOrderNumber");
+    const response = await fetch(
+      BACKEND_URL + "/api/orders",
+      {
+        method: "POST",
 
-  if (orderNumber) {
-    orderNumber.textContent = order.id;
+        headers: {
+          "Content-Type": "application/json",
+          "Authorization": "Bearer " + currentAccessToken
+        },
+
+        body: JSON.stringify(order)
+      }
+    );
+
+    const data = await response.json();
+
+    if (!response.ok || !data.success) {
+      throw new Error(
+        data.error || "Failed to save order."
+      );
+    }
+
+    // SAVE ORDER LOCALLY AFTER NEON SUCCESS
+    testOrders.unshift(order);
+
+    cart = [];
+
+    saveData();
+
+    const orderNumber =
+      document.getElementById("submittedOrderNumber");
+
+    if (orderNumber) {
+      orderNumber.textContent = order.id;
+    }
+
+    const submittedDetails =
+      document.getElementById("submittedOrderDetails");
+
+    if (submittedDetails) {
+
+      submittedDetails.innerHTML = `
+        <p><strong>Customer:</strong> ${escapeHTML(order.customer)}</p>
+        <p><strong>Phone:</strong> ${escapeHTML(order.phone)}</p>
+        <p><strong>Location:</strong> ${escapeHTML(order.location)}</p>
+        <p><strong>Total:</strong> ${formatRWF(order.total)}</p>
+        <p><strong>Status:</strong> 🧪 TEST SUBMITTED</p>
+        <p class="small">${escapeHTML(order.createdAt)}</p>
+      `;
+
+    }
+
+    showView("orderSubmittedView");
+
+    alert("Order successfully saved to AMANA HUB!");
+
+  } catch (error) {
+
+    console.error("Order submission error:", error);
+
+    alert(
+      "Order was not saved. Please try again.\n" +
+      error.message
+    );
+
   }
-
-  const submittedDetails = document.getElementById("submittedOrderDetails");
-
-  if (submittedDetails) {
-
-    submittedDetails.innerHTML = `
-      <p><strong>Customer:</strong> ${escapeHTML(order.customer)}</p>
-      <p><strong>Phone:</strong> ${escapeHTML(order.phone)}</p>
-      <p><strong>Location:</strong> ${escapeHTML(order.location)}</p>
-      <p><strong>Total:</strong> ${formatRWF(order.total)}</p>
-      <p><strong>Status:</strong> 🧪 TEST SUBMITTED</p>
-      <p class="small">${escapeHTML(order.createdAt)}</p>
-    `;
-
-  }
-
-  cart = [];
-
-  saveData();
-
-  showView("orderSubmittedView");
 
 }
-
 
 /* ORDERS */
 
