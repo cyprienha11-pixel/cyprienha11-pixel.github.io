@@ -2372,60 +2372,97 @@ async function submitTestOrder() {
 
 /* ORDERS */
 
-function renderOrders() {
+async function renderOrders() {
 
   const container = document.getElementById("ordersList");
 
   if (!container) return;
 
-  if (testOrders.length === 0) {
+  if (!currentAccessToken) {
     container.innerHTML =
-      "<p class='small'>No TEST orders yet.</p>";
+      "<p class='small'>Please login with Pi to view your orders.</p>";
     return;
   }
 
-  let html = "";
+  container.innerHTML =
+    "<p class='small'>Loading your orders...</p>";
 
-  testOrders.forEach(function(order) {
+  try {
 
-    html += `
-      <div class="card">
+    const response = await fetch(
+      `${BACKEND_URL}/api/orders`,
+      {
+        method: "GET",
+        headers: {
+          "Authorization": `Bearer ${currentAccessToken}`
+        }
+      }
+    );
 
-        <h3>${escapeHTML(order.id)}</h3>
+    const data = await response.json();
 
-        <p>Customer: ${escapeHTML(order.customer)}</p>
+    if (!response.ok) {
+      throw new Error(
+        data.error || "Failed to load orders."
+      );
+    }
 
-        <p>Total: ${formatRWF(order.total)}</p>
+    const orders = data.orders || [];
 
-        <p>Status: ${escapeHTML(order.status)}</p>
+    if (orders.length === 0) {
+      container.innerHTML =
+        "<p class='small'>No orders found.</p>";
+      return;
+    }
 
-        <p class="small">${escapeHTML(order.createdAt)}</p>
+    let html = "";
 
-      </div>
-    `;
+    orders.forEach(function(order) {
 
-  });
+      const orderDate =
+        order.created_at || order.createdAt || "";
 
-  container.innerHTML = html;
+      html += `
+        <div class="card">
+
+          <h3>🧾 ${escapeHTML(order.id)}</h3>
+
+          <p>
+            Customer:
+            ${escapeHTML(order.customer || "")}
+          </p>
+
+          <p>
+            Total:
+            ${formatRWF(order.total)}
+          </p>
+
+          <p>
+            Status:
+            <strong>${escapeHTML(order.status || "")}</strong>
+          </p>
+
+          <p class="small">
+            ${escapeHTML(orderDate)}
+          </p>
+
+        </div>
+      `;
+
+    });
+
+    container.innerHTML = html;
+
+  } catch (error) {
+
+    console.error("Load customer orders error:", error);
+
+    container.innerHTML =
+      "<p class='small'>Unable to load your orders. Please try again.</p>";
+
+  }
 
 }
-
-
-/* AGENT OPPORTUNITY */
-
-function showAgent() {
-  showView("agentOpportunityView");
-}
-
-function showAgentDetails() {
-  showView("agentDetailsView");
-}
-
-function startAgentApplication() {
-  showView("agentApplicationView");
-}
-
-
 /* AGENT APPLICATION */
 async function submitAgentApplication() {
 
