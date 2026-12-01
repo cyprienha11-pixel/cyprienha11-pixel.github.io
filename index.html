@@ -3118,7 +3118,6 @@ function rejectAgentSale(saleId) {
 function showBusinessDashboard() {
   showView("businessDashboardView");
 }
-    /* CUSTOMER ORDERS - LOAD FROM NEON */
 /* CUSTOMER ORDERS - LOAD FROM NEON */
 
 async function renderBusinessOrders() {
@@ -3128,10 +3127,8 @@ async function renderBusinessOrders() {
   if (!ordersList) return;
 
   if (!currentAccessToken) {
-
     ordersList.innerHTML =
       "<p class='small'>Please login with Pi Network first.</p>";
-
     return;
   }
 
@@ -3159,10 +3156,8 @@ async function renderBusinessOrders() {
     const orders = data.orders || [];
 
     if (orders.length === 0) {
-
       ordersList.innerHTML =
         "<p class='small'>No customer orders yet.</p>";
-
       return;
     }
 
@@ -3172,19 +3167,15 @@ async function renderBusinessOrders() {
 
       let itemsHTML = "";
 
-      const items = Array.isArray(order.items)
-        ? order.items
-        : [];
+      const items = Array.isArray(order.items) ? order.items : [];
 
       items.forEach(function(item) {
-
         itemsHTML += `
           <p class="small">
             📦 ${escapeHTML(item.productName || item.product_name || "Product")}
             × ${Number(item.quantity || 0)}
           </p>
         `;
-
       });
 
       const orderId = encodeURIComponent(order.id);
@@ -3196,15 +3187,20 @@ async function renderBusinessOrders() {
 
           <p>
             <strong>Customer:</strong>
-            ${escapeHTML(order.customer)}
+            ${escapeHTML(order.customer || "Not provided")}
           </p>
 
           <p>
-            📱 ${escapeHTML(order.phone)}
+            📱 ${escapeHTML(order.phone || "Not provided")}
           </p>
 
           <p>
-            📍 ${escapeHTML(order.location)}
+            📍 ${escapeHTML(order.location || "Not provided")}
+          </p>
+
+          <p>
+            📝 <strong>Customer Notes:</strong>
+            ${escapeHTML(order.notes || "No additional notes")}
           </p>
 
           <hr>
@@ -3217,22 +3213,20 @@ async function renderBusinessOrders() {
 
           <p>
             <strong>Total:</strong>
-            <span class="price">
-              ${formatRWF(order.total)}
-            </span>
+            <span class="price">${formatRWF(order.total)}</span>
           </p>
 
           <p>
             <strong>Status:</strong>
-            ${escapeHTML(order.status)}
+            ${escapeHTML(order.status || "")}
           </p>
 
           <p class="small">
-            Pi Username: ${escapeHTML(order.pi_username)}
+            Pi Username: ${escapeHTML(order.pi_username || "")}
           </p>
 
           <p class="small">
-            Date: ${escapeHTML(order.created_at)}
+            Date: ${escapeHTML(order.created_at || "")}
           </p>
 
           <hr>
@@ -3241,26 +3235,22 @@ async function renderBusinessOrders() {
 
           <div class="button-group">
 
-            <button
-              class="primary"
+            <button class="primary"
               onclick="updateCustomerOrderStatus('${orderId}','CONFIRMED')">
               ✅ Confirm
             </button>
 
-            <button
-              class="primary"
+            <button class="primary"
               onclick="updateCustomerOrderStatus('${orderId}','PROCESSING')">
               🔄 Processing
             </button>
 
-            <button
-              class="primary"
+            <button class="primary"
               onclick="updateCustomerOrderStatus('${orderId}','COMPLETED')">
               🟢 Complete
             </button>
 
-            <button
-              class="danger"
+            <button class="danger"
               onclick="updateCustomerOrderStatus('${orderId}','REJECTED')">
               ❌ Reject
             </button>
@@ -3286,7 +3276,6 @@ async function renderBusinessOrders() {
   }
 
 }
-
 
 /* UPDATE CUSTOMER ORDER STATUS */
 
