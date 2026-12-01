@@ -2921,6 +2921,7 @@ function showBusinessDashboard() {
   showView("businessDashboardView");
 }
     /* CUSTOMER ORDERS - LOAD FROM NEON */
+/* CUSTOMER ORDERS - LOAD FROM NEON */
 
 async function renderBusinessOrders() {
 
@@ -2988,6 +2989,8 @@ async function renderBusinessOrders() {
 
       });
 
+      const orderId = encodeURIComponent(order.id);
+
       html += `
         <div class="card">
 
@@ -3034,6 +3037,38 @@ async function renderBusinessOrders() {
             Date: ${escapeHTML(order.created_at)}
           </p>
 
+          <hr>
+
+          <strong>Update Order Status:</strong>
+
+          <div class="button-group">
+
+            <button
+              class="primary"
+              onclick="updateCustomerOrderStatus('${orderId}','CONFIRMED')">
+              ✅ Confirm
+            </button>
+
+            <button
+              class="primary"
+              onclick="updateCustomerOrderStatus('${orderId}','PROCESSING')">
+              🔄 Processing
+            </button>
+
+            <button
+              class="primary"
+              onclick="updateCustomerOrderStatus('${orderId}','COMPLETED')">
+              🟢 Complete
+            </button>
+
+            <button
+              class="danger"
+              onclick="updateCustomerOrderStatus('${orderId}','REJECTED')">
+              ❌ Reject
+            </button>
+
+          </div>
+
         </div>
       `;
 
@@ -3052,8 +3087,64 @@ async function renderBusinessOrders() {
 
   }
 
-}  
+}
 
+
+/* UPDATE CUSTOMER ORDER STATUS */
+
+async function updateCustomerOrderStatus(orderId, status) {
+
+  if (!currentAccessToken) {
+
+    alert("Please login with Pi Network first.");
+
+    return;
+  }
+
+  const confirmed = confirm(
+    "Are you sure you want to change this order status to " +
+    status + "?"
+  );
+
+  if (!confirmed) return;
+
+  try {
+
+    const response = await fetch(
+      `${BACKEND_URL}/api/admin/orders/${decodeURIComponent(orderId)}/status`,
+      {
+        method: "PATCH",
+        headers: {
+          "Content-Type": "application/json",
+          "Authorization": `Bearer ${currentAccessToken}`
+        },
+        body: JSON.stringify({
+          status: status
+        })
+      }
+    );
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(data.error || "Failed to update order status.");
+    }
+
+    alert("✅ Order status updated to " + status);
+
+    await renderBusinessOrders();
+
+  } catch (error) {
+
+    console.error("Update Order Status Error:", error);
+
+    alert("❌ " + error.message);
+
+  }
+
+}
+
+        
 // BUSINESS DASHBOARD - LOAD APPLICATIONS FROM NEON
 async function renderBusinessDashboard() {
 
