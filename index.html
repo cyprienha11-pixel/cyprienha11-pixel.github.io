@@ -2144,7 +2144,6 @@ function removeFromCart(index) {
 
 }
 
-
 /* ORDER */
 /* SHOW CUSTOMER ORDER DETAILS */
 
@@ -2197,18 +2196,51 @@ async function showOrderDetails(orderId) {
       return;
     }
 
+    /* CUSTOMER DETAILS */
+
     let html = `
       <h3>🧾 ${escapeHTML(order.id)}</h3>
 
-      <p>
-        Customer:
-        ${escapeHTML(order.customer || "")}
-      </p>
+      <div class="card">
+
+        <h3>👤 Customer Details</h3>
+
+        <p>
+          Customer Name:
+          <strong>
+            ${escapeHTML(order.customer || "Not provided")}
+          </strong>
+        </p>
+
+        <p>
+          📱 Phone Number:
+          <strong>
+            ${escapeHTML(order.phone || "Not provided")}
+          </strong>
+        </p>
+
+        <p>
+          📍 Location:
+          <strong>
+            ${escapeHTML(order.location || "Not provided")}
+          </strong>
+        </p>
+
+        <p>
+          📝 Customer Notes:
+          <strong>
+            ${escapeHTML(order.notes || "No additional notes")}
+          </strong>
+        </p>
+
+      </div>
 
       <hr>
 
       <h3>📦 Ordered Products</h3>
     `;
+
+    /* ORDERED PRODUCTS */
 
     const items = Array.isArray(order.items)
       ? order.items
@@ -2249,6 +2281,8 @@ async function showOrderDetails(orderId) {
 
     });
 
+    /* ORDER SUMMARY */
+
     html += `
       <hr>
 
@@ -2276,26 +2310,7 @@ async function showOrderDetails(orderId) {
 
   }
 
-}    
-
-function startOrder() {
-
-  if (cart.length === 0) {
-    alert("🛒 Test Cart is empty.");
-    return;
-  }
-
-  const orderForm = document.getElementById("orderFormView");
-
-  if (!orderForm) {
-    alert("❌ Order Form ntibonetse muri Part 1.");
-    return;
-  }
-
-  showView("orderFormView");
-
 }
-
 
 function reviewOrder() {
 
