@@ -2093,12 +2093,63 @@ async function renderBusinessOrders() {
 
       div.className = "card";
 
+      let items = [];
+
+      try {
+
+        items = Array.isArray(order.items)
+          ? order.items
+          : JSON.parse(order.items || "[]");
+
+      } catch (error) {
+
+        items = [];
+
+      }
+
+      const productsHTML = items.map(function(item) {
+
+        const name = escapeHTML(
+          item.productName || item.name || "Product"
+        );
+
+        const quantity = Number(item.quantity || 0);
+
+        const subtotal = Number(
+          item.total || (Number(item.price || 0) * quantity)
+        );
+
+        return `
+          <p>
+            📦 ${name} × ${quantity}
+            = ${formatRWF(subtotal)}
+          </p>
+        `;
+
+      }).join("");
+
       div.innerHTML = `
-        <h3>${escapeHTML(order.id || order.order_id || "Order")}</h3>
-        <p>Customer: ${escapeHTML(order.customer_name || order.customerName || "")}</p>
-        <p>Phone: ${escapeHTML(order.customer_phone || order.customerPhone || "")}</p>
-        <p>Location: ${escapeHTML(order.customer_location || order.customerLocation || "")}</p>
+
+        <h3>${escapeHTML(order.id || "Order")}</h3>
+
+        <p>Customer: ${escapeHTML(order.customer || "")}</p>
+
+        <p>Phone: ${escapeHTML(order.phone || "")}</p>
+
+        <p>Location: ${escapeHTML(order.location || "")}</p>
+
+        <p>Notes: ${escapeHTML(order.notes || "")}</p>
+
+        <h4>Ordered Products</h4>
+
+        ${productsHTML || "<p>No products listed.</p>"}
+
+        <p>
+          <strong>Total: ${formatRWF(order.total || 0)}</strong>
+        </p>
+
         <p>Status: ${escapeHTML(order.status || "PENDING")}</p>
+
       `;
 
       container.appendChild(div);
@@ -2107,7 +2158,7 @@ async function renderBusinessOrders() {
 
   } catch (error) {
 
-    console.error(error);
+    console.error("Business orders error:", error);
 
     container.innerHTML =
       "<p>Unable to load customer orders.</p>";
