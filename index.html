@@ -2179,8 +2179,6 @@ async function updateSaleStatus(id, status) {
   }
 
 }
-
-
 // =====================================
 // BUSINESS CUSTOMER ORDERS
 // =====================================
@@ -2251,6 +2249,10 @@ async function renderBusinessOrders() {
 
       }).join("");
 
+      const currentStatus = String(
+        order.status || "PENDING"
+      ).toUpperCase();
+
       div.innerHTML = `
 
         <h3>${escapeHTML(order.id || "Order")}</h3>
@@ -2271,7 +2273,35 @@ async function renderBusinessOrders() {
           <strong>Total: ${formatRWF(order.total || 0)}</strong>
         </p>
 
-        <p>Status: ${escapeHTML(order.status || "PENDING")}</p>
+        <p>
+          <strong>Status: ${escapeHTML(currentStatus)}</strong>
+        </p>
+
+        <h4>Update Order Status</h4>
+
+        <button
+          type="button"
+          onclick="updateCustomerOrderStatus('${escapeHTML(order.id)}','CONFIRMED')">
+          🟢 CONFIRM
+        </button>
+
+        <button
+          type="button"
+          onclick="updateCustomerOrderStatus('${escapeHTML(order.id)}','PROCESSING')">
+          🔵 PROCESS
+        </button>
+
+        <button
+          type="button"
+          onclick="updateCustomerOrderStatus('${escapeHTML(order.id)}','COMPLETED')">
+          ✅ COMPLETE
+        </button>
+
+        <button
+          type="button"
+          onclick="updateCustomerOrderStatus('${escapeHTML(order.id)}','REJECTED')">
+          🔴 REJECT
+        </button>
 
       `;
 
@@ -2290,6 +2320,51 @@ async function renderBusinessOrders() {
 
 }
 
+
+// =====================================
+// UPDATE CUSTOMER ORDER STATUS
+// =====================================
+
+async function updateCustomerOrderStatus(orderId, status) {
+
+  const confirmed = confirm(
+    "Are you sure you want to change this order status to " +
+    status + "?"
+  );
+
+  if (!confirmed) return;
+
+  try {
+
+    const result = await apiRequest(
+      "/api/admin/orders/" + encodeURIComponent(orderId) + "/status",
+      {
+        method: "PATCH",
+        body: JSON.stringify({
+          status: status
+        })
+      }
+    );
+
+    if (!result.success) {
+      throw new Error(result.error || "Status update failed");
+    }
+
+    alert("Order status updated to " + status);
+
+    await renderBusinessOrders();
+
+  } catch (error) {
+
+    console.error("Order status update error:", error);
+
+    alert(
+      "Failed to update order status: " + error.message
+    );
+
+  }
+
+}
 
 // =====================================
 // PRODUCT MANAGEMENT
