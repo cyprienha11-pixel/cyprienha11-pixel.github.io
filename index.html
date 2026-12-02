@@ -1535,6 +1535,7 @@ async function loadMyOrders() {
 
 // =====================================
 // SUBMIT AGENT APPLICATION
+// WITH DUPLICATE PROTECTION
 // =====================================
 
 async function submitAgentApplication() {
@@ -1558,35 +1559,81 @@ async function submitAgentApplication() {
     document.getElementById("agentApplicationMessage");
 
   if (!currentAccessToken || !currentUser) {
-
     alert("Please login with Pi Network first.");
-
     return;
-
   }
 
   if (!name || !phone || !location || !product) {
-
     alert("Please complete all required fields.");
-
     return;
-
   }
 
   message.textContent = "Submitting application...";
 
   try {
 
-    const result = await apiRequest("/api/agents/applications", {
-      method: "POST",
-      body: JSON.stringify({
-        name: name,
-        phone: phone,
-        location: location,
-        product: product,
-        experience: experience
-      })
-    });
+    const response = await fetch(
+      BACKEND_URL + "/api/agents/applications",
+      {
+        method: "POST",
+        headers: {
+          ...authHeaders(),
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+          name,
+          phone,
+          location,
+          product,
+          experience
+        })
+      }
+    );
+
+    const result = await response.json().catch(() => ({}));
+
+    // DUPLICATE APPLICATION PROTECTION
+    if (response.status === 409) {
+
+      const status = result.application?.status;
+
+      if (status === "APPROVED") {
+
+        message.textContent =
+          "Your application is already APPROVED. You are already an AMANA HUB Agent.";
+
+        alert(
+          "Congratulations! Your Agent Application is already APPROVED."
+        );
+
+      } else if (status === "PENDING") {
+
+        message.textContent =
+          "Your application is already submitted. Please wait for review.";
+
+        alert(
+          "Your application is PENDING. Please wait for review."
+        );
+
+      } else {
+
+        message.textContent =
+          result.message || "You already have an active application.";
+
+        alert(message.textContent);
+
+      }
+
+      return;
+    }
+
+    if (!response.ok) {
+
+      throw new Error(
+        result.error || result.message || "Application failed."
+      );
+
+    }
 
     const application = result.application || result;
 
@@ -1610,8 +1657,6 @@ async function submitAgentApplication() {
   }
 
 }
-
-
 // =====================================
 // LOAD AGENT DASHBOARD
 // =====================================
