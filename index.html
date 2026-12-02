@@ -1,18 +1,14 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-
 <meta charset="UTF-8">
-
-<meta name="viewport"
-      content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 
 <title>AMANA HUB – Connect • Trade • Earn</title>
 
 <script src="https://sdk.minepi.com/pi-sdk.js"></script>
 
 <style>
-
 *{
   box-sizing:border-box;
 }
@@ -20,1638 +16,738 @@
 body{
   margin:0;
   font-family:Arial,sans-serif;
-  background:#f5f6fa;
+  background:#f5f3fa;
   color:#222;
-}
-
-.hidden{
-  display:none!important;
-}
-
-.container{
-  width:100%;
-  max-width:600px;
-  margin:auto;
-  padding:18px;
 }
 
 header{
+  background:#6c2bd9;
+  color:white;
   text-align:center;
-  padding:20px 10px;
+  padding:20px 12px;
 }
 
-.logo{
-  font-size:28px;
-  font-weight:bold;
-  color:#6c2bd9;
+header h1{
+  margin:0;
+  font-size:25px;
 }
 
-.tagline{
-  font-size:15px;
-  color:#555;
-  margin-top:5px;
+header p{
+  margin:7px 0 0;
+}
+
+.container{
+  max-width:600px;
+  margin:auto;
+  padding:15px;
+}
+
+.view{
+  display:none;
+}
+
+.view.active{
+  display:block;
 }
 
 .card{
-  background:#fff;
-  border-radius:16px;
+  background:white;
   padding:18px;
-  margin-bottom:16px;
-  box-shadow:0 4px 14px rgba(0,0,0,.06);
+  margin:14px 0;
+  border-radius:12px;
+  box-shadow:0 2px 8px rgba(0,0,0,.08);
 }
 
-.product{
-  background:#fff;
-  border-radius:15px;
-  padding:16px;
-  margin-bottom:14px;
-  box-shadow:0 3px 10px rgba(0,0,0,.05);
-}
-
-.product-icon{
-  font-size:38px;
-  margin-bottom:8px;
-}
-
-.price{
-  font-size:20px;
-  font-weight:bold;
+h2,h3{
   color:#6c2bd9;
 }
 
-.small{
-  font-size:14px;
-  color:#666;
-  line-height:1.5;
-}
-
-.center{
-  text-align:center;
-}
-
-.primary{
-  width:100%;
-  border:none;
-  border-radius:12px;
-  padding:13px;
+button{
   background:#6c2bd9;
-  color:#fff;
-  font-size:16px;
-  font-weight:bold;
-  cursor:pointer;
-  margin-top:8px;
-}
-
-.secondary{
-  width:100%;
-  border:none;
-  border-radius:12px;
-  padding:13px;
-  background:#eee;
-  color:#222;
+  color:white;
+  border:0;
+  padding:12px 16px;
+  border-radius:8px;
   font-size:15px;
   cursor:pointer;
-  margin-top:8px;
+  margin:5px 0;
 }
 
-.back{
-  width:100%;
-  border:none;
-  border-radius:12px;
-  padding:13px;
-  background:#ddd;
-  color:#222;
-  font-size:15px;
-  margin-top:8px;
-  cursor:pointer;
+button:disabled{
+  opacity:.6;
 }
 
-.success{
-  background:#e8f7ee;
-  color:#176b3a;
-  border:none;
-  border-radius:10px;
-  padding:10px;
-  font-weight:bold;
-  width:100%;
-  margin-top:8px;
+button.secondary{
+  background:#555;
 }
 
-.danger{
-  background:#ffe9e9;
-  color:#b42318;
-  border:none;
-  border-radius:10px;
-  padding:10px;
-  font-weight:bold;
-  width:100%;
-  margin-top:8px;
+button.danger{
+  background:#d93025;
 }
 
-.status{
-  display:inline-block;
-  background:#fff3cd;
-  color:#856404;
-  border-radius:20px;
-  padding:7px 12px;
-  font-size:12px;
-  font-weight:bold;
-  margin-top:8px;
-}
-
-.agent-badge{
-  display:inline-block;
-  background:#e8f7ee;
-  color:#176b3a;
-  border-radius:20px;
-  padding:7px 12px;
-  font-size:12px;
-  font-weight:bold;
-  margin-top:8px;
-}
-
-.success-box{
-  background:#e8f7ee;
-  color:#176b3a;
-  padding:15px;
-  border-radius:12px;
-  margin-bottom:15px;
-}
-
-.info-box{
-  background:#eee9ff;
-  color:#4d27bd;
-  padding:15px;
-  border-radius:12px;
-  margin-bottom:15px;
-}
-
-.warning-box{
-  background:#fff8e8;
-  border:1px solid #f1d58a;
-  padding:15px;
-  border-radius:12px;
-  margin-bottom:15px;
-}
-
-.dashboard-stat{
-  display:flex;
-  justify-content:space-between;
-  align-items:center;
-  background:#f7f5ff;
-  border-radius:12px;
-  padding:12px;
-  margin-top:10px;
-}
-
-.stat-number{
-  font-size:22px;
-  font-weight:bold;
-  color:#5b35d5;
-}
-
-input,
-select,
-textarea{
+input,select,textarea{
   width:100%;
   padding:12px;
-  margin-top:7px;
-  margin-bottom:13px;
-  border:1px solid #ddd;
-  border-radius:10px;
+  margin:7px 0 14px;
+  border:1px solid #ccc;
+  border-radius:7px;
   font-size:15px;
 }
 
 label{
-  font-size:14px;
   font-weight:bold;
+}
+
+.product-grid{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:12px;
+}
+
+.product-card{
+  background:white;
+  padding:12px;
+  border-radius:10px;
+  text-align:center;
+  box-shadow:0 2px 6px rgba(0,0,0,.08);
+}
+
+.product-card h3{
+  font-size:16px;
+}
+
+.product-icon{
+  font-size:45px;
+  margin:8px;
+}
+
+.price{
+  color:#6c2bd9;
+  font-weight:bold;
+}
+
+.back-button{
+  background:#555;
+  margin-bottom:12px;
+}
+
+.status{
+  display:inline-block;
+  padding:5px 10px;
+  border-radius:20px;
+  background:#eee;
+  font-size:12px;
+  font-weight:bold;
+}
+
+.status.approved{
+  background:#d9f5df;
+  color:#16752b;
+}
+
+.status.pending{
+  background:#fff0c2;
+  color:#8a6200;
+}
+
+.status.rejected{
+  background:#ffe0e0;
+  color:#b00020;
+}
+
+footer{
+  text-align:center;
+  color:#777;
+  font-size:12px;
+  padding:20px 10px;
 }
 
 hr{
   border:0;
   border-top:1px solid #eee;
-  margin:14px 0;
+  margin:15px 0;
 }
 
-.footer{
-  text-align:center;
-  padding:25px 10px;
-  color:#666;
+@media(max-width:380px){
+  .product-grid{
+    grid-template-columns:1fr;
+  }
 }
-
 </style>
-
 </head>
 
 <body>
 
 <header>
-
-  <div class="logo">
-    🟣 AMANA HUB
-  </div>
-
-  <div class="tagline">
-    Connect • Trade • Earn
-  </div>
-
+  <h1>🟣 AMANA HUB</h1>
+  <p>Connect • Trade • Earn</p>
 </header>
-
 
 <div class="container">
 
-
-<!-- =====================================
-     LOGIN VIEW
-===================================== -->
-
-<div id="loginView">
-
-  <div class="card center">
-
-    <h2>
-      Welcome to AMANA HUB 👋
-    </h2>
-
-    <p class="small">
-      A digital marketplace connecting
-      customers, businesses and agents.
-    </p>
-
-    <button
-      class="primary"
-      onclick="loginWithPi()">
-
-      🟣 Login with Pi
-
-    </button>
-
-    <p
-      id="loginStatus"
-      class="small"
-      style="margin-top:12px">
-    </p>
-
-  </div>
-
-</div>
-
-
-<!-- =====================================
-     HOME VIEW
-===================================== -->
-
-<div id="homeView" class="hidden">
-
+<!-- LOGIN VIEW -->
+<section id="loginView" class="view active">
   <div class="card">
-
-    <h2>
-      Welcome,
-      <span id="username"></span>
-      👋
-    </h2>
-
-    <p class="small">
-      AMANA HUB TEST MODE
-    </p>
-
+    <h2>Welcome to AMANA HUB</h2>
+    <p>Connect with Pi Network and start trading.</p>
+    <button onclick="loginWithPi()">
+      🟣 Login with Pi Network
+    </button>
+    <p id="loginMessage"></p>
   </div>
+</section>
 
-
+<!-- HOME VIEW -->
+<section id="homeView" class="view">
   <div class="card">
+    <h2>🏠 Home</h2>
+    <p id="welcomeMessage">Welcome to AMANA HUB</p>
 
-    <button
-      class="primary"
-      onclick="showMarketplace()">
-
-      🛍️ Marketplace
-
+    <button onclick="showView('marketplaceView')">
+      🛒 Marketplace
     </button>
 
-
-    <button
-      class="secondary"
-      onclick="showAgent()">
-
-      🤝 Agent Opportunity
-
-    </button>
-
-
-    <button
-      class="secondary"
-      onclick="showAgentDashboard()">
-
-      📊 Agent Dashboard
-
-    </button>
-
-
-    <button
-      class="secondary"
-      onclick="showBusinessDashboard()">
-
-      🏢 Business Dashboard
-
-    </button>
-
-
-    <button
-      class="secondary"
-      onclick="showCart()">
-
-      🛒 Test Cart
-
-    </button>
-
-
-    <button
-      class="secondary"
-      onclick="showOrders()">
-
+    <button onclick="showView('ordersView')">
       📦 My Orders
-
     </button>
 
-
-    <button
-      class="secondary"
-      onclick="comingSoon('My Profile')">
-
-      👤 My Profile
-
+    <button onclick="showView('agentOpportunityView')">
+      🤝 Become an Agent
     </button>
 
-
-    <button
-      class="secondary"
-      onclick="comingSoon('Pi Payments')">
-
-      🟣 Pi Payments
-
+    <button onclick="showView('agentDashboardView')">
+      📊 Agent Dashboard
     </button>
 
-  </div>
-
-
-  <div class="card">
-
-    <h3>
-      🌱 About AMANA HUB
-    </h3>
-
-    <p class="small">
-      AMANA HUB is a digital marketplace
-      connecting customers, businesses and
-      agents to discover products, services
-      and earning opportunities.
-    </p>
-
-    <div class="warning-box">
-
-      <strong>
-        TEST MODE
-      </strong>
-
-      <p class="small">
-        This version is for demonstration
-        and development only.
-      </p>
-
-    </div>
-
-  </div>
-
-</div>
-
-
-<!-- =====================================
-     MARKETPLACE VIEW
-===================================== -->
-
-<div id="marketplaceView" class="hidden">
-
-  <div class="card">
-
-    <h2>
-      🛍️ MONTI Marketplace
-    </h2>
-
-    <p class="small">
-      Consumer prices • TEST MODE
-    </p>
-
-  </div>
-
-
-  <div class="product">
-
-    <div class="product-icon">
-      🥣
-    </div>
-
-    <h3>
-      MONTI 7 in 1
-    </h3>
-
-    <p class="price">
-      4,500 RWF
-    </p>
-
-    <p class="small">
-      Ingredients: High iron Beans,
-      Peanut, Millet, Soya beans, Maize,
-      Wheat and Sugar.
-    </p>
-
-    <button
-      class="primary"
-      onclick="showProduct('monti7')">
-
-      View Product
-
+    <button onclick="showView('businessDashboardView')">
+      🏢 Business Dashboard
     </button>
 
-  </div>
-
-
-  <div class="product">
-
-    <div class="product-icon">
-      🌾
-    </div>
-
-    <h3>
-      MONTI Composite Flour
-    </h3>
-
-    <p class="price">
-      4,000 RWF
-    </p>
-
-    <p class="small">
-      Ingredients: Maize, Soya Beans,
-      Millet, Wheat and sorghum.
-    </p>
-
-    <button
-      class="primary"
-      onclick="showProduct('composite')">
-
-      View Product
-
+    <button onclick="showView('productManagementView')">
+      ⚙️ Product Management
     </button>
-
   </div>
+</section>
 
+<!-- MARKETPLACE VIEW -->
+<section id="marketplaceView" class="view">
 
-  <div class="product">
-
-    <div class="product-icon">
-      🥜
-    </div>
-
-    <h3>
-      MONTI Super 5K
-    </h3>
-
-    <p class="price">
-      15,000 RWF
-    </p>
-
-    <p class="small">
-      Ingredients: High Iron Beans,
-      Sugar, Salt, soya Beans and Maize.
-    </p>
-
-    <button
-      class="primary"
-      onclick="showProduct('super5k')">
-
-      View Product
-
-    </button>
-
-  </div>
-
-
-  <button
-    class="back"
-    onclick="goHome()">
-
-    ⬅️ Back to Home
-
+  <button class="back-button" onclick="showView('homeView')">
+    ← Back Home
   </button>
 
-</div>
+  <h2>🛒 Marketplace</h2>
 
+  <div id="marketplaceProducts" class="product-grid">
 
-<!-- =====================================
-     PRODUCT VIEW
-===================================== -->
+    <p>Loading products...</p>
 
-<div id="productView" class="hidden">
+  </div>
+
+</section>
+<!-- PRODUCT DETAILS VIEW -->
+<section id="productView" class="view">
+  <button class="back-button" onclick="showView('marketplaceView')">
+    ← Back to Marketplace
+  </button>
 
   <div class="card">
+    <h2 id="productName">Product Details</h2>
+    <div class="product-icon" id="productIcon">📦</div>
+    <p id="productDescription"></p>
+    <h3 id="productPrice" class="price"></h3>
 
-    <div
-      id="productIcon"
-      class="product-icon">
-    </div>
-
-    <h2 id="productName"></h2>
-
-    <p
-      id="productPrice"
-      class="price">
-    </p>
-
-    <hr>
-
-    <h3>
-      Ingredients
-    </h3>
-
-    <p
-      id="productIngredients"
-      class="small">
-    </p>
-
-    <p
-      class="small"
-      style="margin-top:12px">
-
-      🔥 All ingredients are roasted
-      before being processed.
-
-    </p>
-
-
-    <label>
-      Quantity
-    </label>
-
+    <label for="quantityInput">Quantity</label>
     <input
       id="quantityInput"
       type="number"
       min="1"
       value="1"
-      onchange="updateProductTotal()">
+    >
 
+    <button onclick="addToCart()">
+      🛒 Add to Cart
+    </button>
+  </div>
+</section>
+
+<!-- CART VIEW -->
+<section id="cartView" class="view">
+
+  <button class="back-button" onclick="showView('marketplaceView')">
+    ← Back to Marketplace
+  </button>
+
+  <div class="card">
+    <h2>🛒 My Cart</h2>
+
+    <div id="cartItems"></div>
+
+    <hr>
+
+    <h3 id="cartTotal">Total: 0 RWF</h3>
+
+    <button onclick="showView('orderFormView')">
+      Continue to Checkout
+    </button>
+  </div>
+
+</section>
+
+
+<!-- ORDER FORM VIEW -->
+<section id="orderFormView" class="view">
+
+  <button class="back-button" onclick="showView('cartView')">
+    ← Back to Cart
+  </button>
+
+  <div class="card">
+    <h2>📦 Customer Details</h2>
+
+    <label for="orderName">Full Name</label>
+    <input id="orderName" type="text" placeholder="Enter your name">
+
+    <label for="orderPhone">Phone Number</label>
+    <input id="orderPhone" type="tel" placeholder="Enter phone number">
+
+    <label for="orderLocation">Location</label>
+    <input id="orderLocation" type="text" placeholder="Enter your location">
+
+    <label for="orderNotes">Additional Notes</label>
+    <textarea id="orderNotes" rows="3" placeholder="Optional notes"></textarea>
+
+    <button onclick="reviewTestOrder()">
+      Continue
+    </button>
+  </div>
+
+</section>
+
+
+<!-- ORDER REVIEW VIEW -->
+<section id="orderReviewView" class="view">
+
+  <button class="back-button" onclick="showView('orderFormView')">
+    ← Back
+  </button>
+
+  <div class="card">
+    <h2>🧾 Review Your Order</h2>
+
+    <div id="orderReviewDetails"></div>
+
+    <button onclick="submitTestOrder()">
+      Confirm Order
+    </button>
+  </div>
+
+</section>
+
+
+<!-- ORDER SUBMITTED VIEW -->
+<section id="orderSubmittedView" class="view">
+
+  <div class="card">
+    <h2>✅ Order Submitted</h2>
+
+    <p>Your order has been submitted successfully.</p>
+
+    <div id="submittedOrderDetails"></div>
+
+    <button onclick="showView('ordersView')">
+      View My Orders
+    </button>
+
+    <button class="secondary" onclick="showView('homeView')">
+      Back Home
+    </button>
+  </div>
+
+</section>
+
+
+<!-- ORDERS VIEW -->
+<section id="ordersView" class="view">
+
+  <button class="back-button" onclick="showView('homeView')">
+    ← Back Home
+  </button>
+
+  <div class="card">
+    <h2>📦 My Orders</h2>
+
+    <div id="ordersList">
+      Loading orders...
+    </div>
+  </div>
+
+</section>
+
+
+<!-- ORDER DETAILS VIEW -->
+<section id="orderDetailsView" class="view">
+
+  <button class="back-button" onclick="showView('ordersView')">
+    ← Back to Orders
+  </button>
+
+  <div class="card">
+    <h2>🧾 Order Details</h2>
+
+    <div id="orderDetailsContent"></div>
+  </div>
+
+</section>
+
+
+<!-- AGENT OPPORTUNITY VIEW -->
+<section id="agentOpportunityView" class="view">
+
+  <button class="back-button" onclick="showView('homeView')">
+    ← Back Home
+  </button>
+
+  <div class="card">
+    <h2>🤝 Become an AMANA HUB Agent</h2>
 
     <p>
-      <strong>
-        Total:
-      </strong>
-
-      <span
-        id="productTotal"
-        class="price">
-      </span>
-
+      Join AMANA HUB and earn commission by selling our products.
     </p>
 
+    <p><strong>Commission:</strong> 300 RWF per KG.</p>
 
-    <button
-      type="button"
-      class="primary"
-      onclick="addToCart()">
-
-      🛒 Add to TEST Cart
-
+    <button onclick="showView('agentDetailsView')">
+      Learn More
     </button>
 
-  </div>
-
-
-  <button
-    class="back"
-    onclick="showMarketplace()">
-
-    ⬅️ Back to Marketplace
-
-  </button>
-
-</div>
-
-
-<!-- =====================================
-     CART VIEW
-===================================== -->
-
-<div id="cartView" class="hidden">
-
-  <div class="card">
-
-    <h2>
-      🛒 TEST Cart
-    </h2>
-
-    <div id="cartList"></div>
-
-  </div>
-
-
-  <button
-    class="primary"
-    onclick="startOrder()">
-
-    Continue to TEST Order
-
-  </button>
-
-
-  <button
-    class="back"
-    onclick="showMarketplace()">
-
-    ⬅️ Back to Marketplace
-
-  </button>
-
-</div>
-
-
-<!-- =====================================
-     ORDER FORM VIEW
-===================================== -->
-
-<div id="orderFormView" class="hidden">
-
-  <div class="card">
-
-    <h2>
-      📝 TEST Customer Order
-    </h2>
-
-
-    <label>
-      Full Name
-    </label>
-
-    <input
-      id="orderName"
-      type="text"
-      placeholder="Enter your name">
-
-
-    <label>
-      Phone
-    </label>
-
-    <input
-      id="orderPhone"
-      type="tel"
-      placeholder="+250...">
-
-
-    <label>
-      Location
-    </label>
-
-    <input
-      id="orderLocation"
-      type="text"
-      placeholder="Kigali">
-
-
-    <label>
-      Notes
-    </label>
-
-    <textarea
-      id="orderNotes"
-      placeholder="Optional">
-    </textarea>
-
-
-    <button
-      class="primary"
-      onclick="reviewOrder()">
-
-      Continue
-
-    </button>
-
-  </div>
-
-
-  <button
-    class="back"
-    onclick="showCart()">
-
-    ⬅️ Back to Cart
-
-  </button>
-
-</div>
-
-
-<!-- =====================================
-     ORDER REVIEW VIEW
-===================================== -->
-<div id="orderReviewView" class="hidden">
-
-  <div class="card">
-
-    <h2>
-      🔎 Review TEST Order
-    </h2>
-
-    <div id="orderReviewBox"></div>
-
-
-    <button
-      class="primary"
-      onclick="submitTestOrder()">
-
-      ✅ Submit TEST Order
-
-    </button>
-
-  </div>
-
-</div>
-
-
-<!-- =====================================
-     ORDER SUBMITTED VIEW
-===================================== -->
-
-<div
-  id="orderSubmittedView"
-  class="hidden">
-
-  <div class="card center">
-
-    <div class="success-box">
-
-      <h2>
-        🎉 TEST Order Submitted
-      </h2>
-
-      <p>
-        Your TEST order has been saved
-successfully to AMANA HUB.
-      </p>
-
-    </div>
-
-
-    <p class="small">
-      Order Number
-    </p>
-
-    <p
-      id="submittedOrderNumber"
-      style="
-      font-size:24px;
-      font-weight:bold;
-      color:#6c2bd9;">
-    </p>
-
-
-    <button
-      class="primary"
-      onclick="showOrders()">
-
-      🧾 My TEST Orders
-
-    </button>
-
-
-    <button
-      class="back"
-      onclick="goHome()">
-
-      ⬅️ Back to Home
-
-    </button>
-
-  </div>
-
-</div>
-
-
-<!-- =====================================
-     ORDERS VIEW
-===================================== -->
-
-<div id="ordersView" class="hidden">
-
-  <div class="card">
-
-    <h2>
-      🧾 My TEST Orders
-    </h2>
-
-    <div id="ordersList"></div>
-
-  </div>
-
-
-  <button
-    class="back"
-    onclick="goHome()">
-
-    ⬅️ Back to Home
-
-  </button>
-
-</div>
-
-
-<!-- =====================================
-     ORDER DETAILS VIEW
-===================================== -->
-
-<div
-  id="orderDetailsView"
-  class="hidden">
-
-  <div class="card">
-
-    <h2>
-      📦 TEST Order Details
-    </h2>
-
-    <div id="orderDetailsBox"></div>
-
-  </div>
-
-
-  <button
-    class="back"
-    onclick="showOrders()">
-
-    ⬅️ Back to Orders
-
-  </button>
-
-</div>
-
-
-<!-- =====================================
-     AGENT OPPORTUNITY VIEW
-===================================== -->
-
-<div
-  id="agentOpportunityView"
-  class="hidden">
-
-  <div class="card">
-
-    <h2>
-      🤝 Agent Opportunity
-    </h2>
-
-    <p class="small">
-      Become an AMANA HUB TEST Agent and
-      explore products available for resale.
-    </p>
-
-  </div>
-
-
-  <div class="card">
-
-    <h3>
-      🌱 Why become an Agent?
-    </h3>
-
-    <p class="small">
-      Connect customers with businesses,
-      promote products and learn how the
-      AMANA HUB earning system will work.
-    </p>
-
-    <p class="small">
-      All commissions shown in this version
-      are simulations only.
-    </p>
-
-
-    <button
-      class="primary"
-      onclick="showAgentDetails()">
-
-      View Opportunity
-
-    </button>
-
-  </div>
-
-
-  <button
-    class="back"
-    onclick="goHome()">
-
-    ⬅️ Back to Home
-
-  </button>
-
-</div>
-
-
-<!-- =====================================
-     AGENT DETAILS VIEW
-===================================== -->
-
-<div
-  id="agentDetailsView"
-  class="hidden">
-
-  <div class="card">
-
-    <h2>
-      🤝 Become an AMANA HUB Agent
-    </h2>
-
-    <p class="small">
-      Select a product and submit your
-      TEST application.
-    </p>
-
-  </div>
-
-
-  <div class="card">
-
-    <h3>
-      📦 Available Products
-    </h3>
-
-    <div id="agentOpportunityProducts"></div>
-
-
-    <button
-      class="primary"
-      onclick="startAgentApplication()">
-
+    <button onclick="showView('agentApplicationView')">
       Apply as Agent
-
     </button>
-
   </div>
 
+</section>
 
-  <button
-    class="back"
-    onclick="showAgent()">
 
-    ⬅️ Back
+<!-- AGENT DETAILS VIEW -->
+<section id="agentDetailsView" class="view">
 
+  <button class="back-button" onclick="showView('agentOpportunityView')">
+    ← Back
   </button>
 
-</div>
+  <div class="card">
+    <h2>📋 Agent Information</h2>
+
+    <p>As an AMANA HUB Agent, you can:</p>
+
+    <ul>
+      <li>Promote AMANA HUB products.</li>
+      <li>Submit your sales records.</li>
+      <li>Earn 300 RWF commission per KG.</li>
+      <li>Track your sales and commissions.</li>
+    </ul>
+
+    <button onclick="showView('agentApplicationView')">
+      Apply Now
+    </button>
+  </div>
+
+</section>
 
 
-<!-- =====================================
-     AGENT APPLICATION VIEW
-===================================== -->
+<!-- AGENT APPLICATION VIEW -->
+<section id="agentApplicationView" class="view">
 
-<div
-  id="agentApplicationView"
-  class="hidden">
+  <button class="back-button" onclick="showView('agentOpportunityView')">
+    ← Back
+  </button>
 
   <div class="card">
+    <h2>📝 Agent Application</h2>
 
-    <h2>
-      📝 Agent Application
-    </h2>
+    <label for="agentName">Full Name</label>
+    <input id="agentName" type="text" placeholder="Enter your full name">
 
+    <label for="agentPhone">Phone Number</label>
+    <input id="agentPhone" type="tel" placeholder="Enter phone number">
 
-    <label>
-      Full Name
-    </label>
+    <label for="agentLocation">Location</label>
+    <input id="agentLocation" type="text" placeholder="Enter your location">
 
-    <input
-      id="agentName"
-      type="text"
-      placeholder="Your full name">
-
-
-    <label>
-      Phone
-    </label>
-
-    <input
-      id="agentPhone"
-      type="tel"
-      placeholder="+250...">
-
-
-    <label>
-      Location
-    </label>
-
-    <input
-      id="agentLocation"
-      type="text"
-      placeholder="Kigali">
-
-
-    <label>
-      Product
-    </label>
-
+    <label for="agentProduct">Product Interested In</label>
     <select id="agentProduct">
-
-      <option value="monti7">
-        MONTI 7 in 1
-      </option>
-
-      <option value="composite">
-        MONTI Composite Flour
-      </option>
-
-      <option value="super5k">
-        MONTI Super 5K
-      </option>
-
+      <option value="">Select Product</option>
+      <option value="MONTI 7 in 1">MONTI 7 in 1</option>
+      <option value="Composite Flour">Composite Flour</option>
+      <option value="Super 5K">Super 5K</option>
     </select>
 
-
-    <label>
-      Experience
-    </label>
-
+    <label for="agentExperience">Experience</label>
     <textarea
       id="agentExperience"
-      placeholder="Tell us briefly about your experience">
-    </textarea>
+      rows="3"
+      placeholder="Describe your sales experience"
+    ></textarea>
 
-
-    <button
-      class="primary"
-      onclick="submitAgentApplication()">
-
-      Submit TEST Application
-
+    <button onclick="submitAgentApplication()">
+      Submit Application
     </button>
 
+    <p id="agentApplicationMessage"></p>
   </div>
 
-
-  <button
-    class="back"
-    onclick="showView('agentDetailsView')">
-
-    ⬅️ Back
-
-  </button>
-
-</div>
+</section>
 
 
-<!-- =====================================
-     AGENT SUCCESS VIEW
-===================================== -->
-
-<div
-  id="agentSuccessView"
-  class="hidden">
-
-  <div class="card center">
-
-    <div class="success-box">
-
-      <h2>
-        ✅ Application Submitted!
-      </h2>
-
-      <p>
-        Your Agent application has
-        been submitted successfully.
-      </p>
-
-    </div>
-
-
-    <p class="small">
-      Application Number
-    </p>
-
-    <p
-      id="applicationNumber"
-      style="
-      font-size:24px;
-      font-weight:bold;
-      margin:10px 0;">
-    </p>
-
-
-    <span class="status">
-      PENDING REVIEW
-    </span>
-
-
-    <p
-      class="small"
-      style="margin-top:15px">
-
-      TEST MODE — No real commercial
-      agreement has been created.
-
-    </p>
-
-
-    <button
-      class="primary"
-      onclick="showAgent()">
-
-      🤝 Back to Agent Opportunity
-
-    </button>
-
-
-    <button
-      class="back"
-      onclick="goHome()">
-
-      ⬅️ Back to Home
-
-    </button>
-
-  </div>
-
-</div>
-      
-<!-- =========================
-     PART 2 / 3
-     AMANA HUB
-========================= -->
-
-
-<!-- AGENT DASHBOARD -->
-
-<div id="agentDashboardView" class="hidden">
+<!-- AGENT SUCCESS VIEW -->
+<section id="agentSuccessView" class="view">
 
   <div class="card">
+    <h2>✅ Application Submitted</h2>
 
+    <p>Your Agent Application has been submitted successfully.</p>
+
+    <p id="agentSuccessMessage"></p>
+
+    <button onclick="showView('homeView')">
+      Back Home
+    </button>
+  </div>
+
+</section>
+
+<!-- AGENT DASHBOARD VIEW -->
+<section id="agentDashboardView" class="view">
+
+  <button class="back-button" onclick="showView('homeView')">
+    ← Back Home
+  </button>
+
+  <div class="card">
     <h2>🤝 Agent Dashboard</h2>
 
-    <p class="small">
-      Manage your agent profile, sales and commissions.
+    <div class="status warning">TEST MODE</div>
+
+    <p id="agentProfileInfo">
+      Loading agent profile...
     </p>
 
-  </div>
+    <hr>
 
+    <h3>📊 My Statistics</h3>
 
-  <div class="dashboard-grid">
-
-    <div class="dashboard-stat">
-
-      <div class="small">Agent ID</div>
-
-      <strong id="agentIdDisplay">
-        AGENT-883311
-      </strong>
-
-    </div>
-
-
-    <div class="dashboard-stat">
-
-      <div class="small">Total Sales</div>
-
-      <strong id="agentSalesCount">0</strong>
-
-    </div>
-
-
-    <div class="dashboard-stat">
-
-      <div class="small">Commission</div>
-
-      <strong id="agentCommission">0 RWF</strong>
-
-    </div>
-
-  </div>
-
-
-  <div class="card">
-
-    <h3>👤 Agent Profile</h3>
-
-    <div id="agentProfileBox">
-
-      <p class="small">
-        No Agent Profile yet.
-      </p>
-
-    </div>
-
-  </div>
-
-
-  <div class="card">
-
-    <h3>💰 Commission Status</h3>
-
-    <div class="status success">
-      TEST COMMISSION
-    </div>
-
-    <p class="small">
-      Commission shown here is for testing only.
-      No real payment is being processed.
+    <p>Total Sales:
+      <strong id="agentTotalSales">0</strong>
     </p>
 
-    <h2 id="commissionAmount">0 RWF</h2>
+    <p>Pending Sales:
+      <strong id="agentPendingSales">0</strong>
+    </p>
 
+    <p>Verified Sales:
+      <strong id="agentVerifiedSales">0</strong>
+    </p>
+
+    <p>Total Commission:
+      <strong id="agentTotalCommission">0 RWF</strong>
+    </p>
   </div>
 
-
   <div class="card">
+    <h3>➕ Submit New Sale</h3>
 
-    <h3>📦 Agent Products</h3>
+    <label for="saleProduct">Product</label>
 
-    <div id="agentProductsList">
-
-      <p class="small">
-        Agent products will appear here.
-      </p>
-
-    </div>
-
-  </div>
-
-
-  <div class="card">
-
-    <h3>🛒 Submit New Sale</h3>
-
-    <label>Select Product</label>
-
-    <select id="agentSaleProduct">
-
-      <option value="monti7">
-        MONTI 7-in-1
-      </option>
-
-      <option value="composite">
-        MONTI Composite Flour
-      </option>
-
-      <option value="super">
-        MONTI Super
-      </option>
-
+    <select id="saleProduct">
+      <option value="">Select Product</option>
+      <option value="monti7">MONTI 7 in 1</option>
+      <option value="composite">Composite Flour</option>
+      <option value="super">Super 5K</option>
     </select>
 
-
-    <label>Quantity (KG)</label>
+    <label for="saleQuantity">Quantity (KG)</label>
 
     <input
+      id="saleQuantity"
       type="number"
-      id="agentSaleQuantity"
       min="1"
       step="1"
-      placeholder="Enter quantity in KG">
+      placeholder="Enter quantity"
+    >
 
-
-    <p class="small">
-      Commission: 300 RWF per KG.
-    </p>
-
-
-    <button
-      class="primary"
-      onclick="submitAgentSale()">
-
-      📤 Submit Sale
-
+    <button onclick="submitAgentSale()">
+      Submit Sale
     </button>
 
+    <p id="saleMessage"></p>
   </div>
 
-
   <div class="card">
-
-    <h3>📊 My Sales</h3>
+    <h3>📋 My Sales History</h3>
 
     <div id="agentSalesList">
-
-      <p class="small">
-        No sales submitted yet.
-      </p>
-
+      Loading sales...
     </div>
-
   </div>
 
+</section>
 
-  <button
-    class="secondary"
-    onclick="showView('homeView')">
 
-    ← Back to Home
+<!-- BUSINESS DASHBOARD VIEW -->
+<section id="businessDashboardView" class="view">
 
+  <button class="back-button" onclick="showView('homeView')">
+    ← Back Home
   </button>
 
-</div>
-
-
-
-<!-- BUSINESS DASHBOARD -->
-<!-- BUSINESS DASHBOARD -->
-
-<div id="businessDashboardView" class="hidden">
-
   <div class="card">
-
     <h2>🏢 Business Dashboard</h2>
 
     <p class="small">
       Review and manage Agent Applications, Sales and Customer Orders.
     </p>
 
-    <div class="status warning">
-      TEST MODE
-    </div>
-
+    <div class="status warning">TEST MODE</div>
   </div>
-
-  <div class="dashboard-grid">
-
-    <div class="dashboard-stat">
-      <div class="small">Total Applications</div>
-      <strong id="totalApplications">0</strong>
-    </div>
-
-    <div class="dashboard-stat">
-      <div class="small">Pending Review</div>
-      <strong id="pendingApplications">0</strong>
-    </div>
-
-    <div class="dashboard-stat">
-      <div class="small">Approved</div>
-      <strong id="approvedApplications">0</strong>
-    </div>
-
-    <div class="dashboard-stat">
-      <div class="small">Rejected</div>
-      <strong id="rejectedApplications">0</strong>
-    </div>
-
-  </div>
-
-  <!-- AGENT APPLICATIONS -->
 
   <div class="card">
+    <h3>📊 Agent Application Statistics</h3>
 
+    <p>Total Applications:
+      <strong id="totalApplications">0</strong>
+    </p>
+
+    <p>Pending Review:
+      <strong id="pendingApplications">0</strong>
+    </p>
+
+    <p>Approved:
+      <strong id="approvedApplications">0</strong>
+    </p>
+
+    <p>Rejected:
+      <strong id="rejectedApplications">0</strong>
+    </p>
+  </div>
+
+  <div class="card">
     <h3>🤝 Agent Applications</h3>
 
-    <div id="businessApplicationsList">
-
-      <p class="small">
-        No Agent Applications yet.
-      </p>
-
+    <div id="businessApplications">
+      Loading applications...
     </div>
-
   </div>
-
-  <!-- AGENT SALES -->
 
   <div class="card">
+    <h3>💰 Agent Sales</h3>
 
-    <h3>💰 Agent Sales Verification</h3>
-
-    <p class="small">
-      Review Agent sales before approving commissions.
-    </p>
-
-    <div id="businessSalesList">
-
-      <p class="small">
-        No sales submitted yet.
-      </p>
-
+    <div id="businessSales">
+      Loading sales...
     </div>
-
   </div>
-
-  <!-- CUSTOMER ORDERS -->
 
   <div class="card">
+    <h3>📦 Customer Orders</h3>
 
-    <h3>🧾 Customer Orders</h3>
-
-    <p class="small">
-      Review and manage customer TEST orders.
-    </p>
-
-    <div id="businessOrdersList">
-
-      <p class="small">
-        Customer orders will appear here.
-      </p>
-
+    <div id="businessOrders">
+      Loading customer orders...
     </div>
-
   </div>
 
-  <!-- BUSINESS OPPORTUNITIES -->
+</section>
 
-  <div class="card">
 
-    <h3>📦 Business Opportunities</h3>
+<!-- PRODUCT MANAGEMENT VIEW -->
+<section id="productManagementView" class="view">
 
-    <p class="small">
-      Products and Agent Opportunities will be managed here.
-    </p>
-
-    <button
-      class="primary"
-      onclick="comingSoon('Business Product Management')">
-
-      📦 Manage Products
-
-    </button>
-
-    <button
-      class="secondary"
-      onclick="comingSoon('Agent Opportunity Management')">
-
-      🤝 Manage Agent Opportunities
-
-    </button>
-
-  </div>
-
-  <!-- BACK HOME -->
-
-  <button
-    class="secondary"
-    onclick="showView('homeView')">
-
+  <button class="back-button" onclick="showView('homeView')">
     ← Back Home
-
   </button>
 
-</div>
-
-    
-
-
-
-<!-- ADMIN DASHBOARD -->
-
-<div id="adminView" class="hidden">
-
   <div class="card">
+    <h2>⚙️ Product Management</h2>
 
-    <h2>🛠️ Admin Dashboard</h2>
-
-    <p class="small">
-      AMANA HUB system administration.
+    <p>
+      Add, update and manage products in AMANA HUB.
     </p>
 
-    <div class="status warning">
-      TEST MODE
-    </div>
-
+    <div class="status warning">TEST MODE</div>
   </div>
-
-
-  <div class="dashboard-grid">
-
-    <div class="dashboard-stat">
-
-      <div class="small">Users</div>
-
-      <strong>TEST</strong>
-
-    </div>
-
-
-    <div class="dashboard-stat">
-
-      <div class="small">Businesses</div>
-
-      <strong>TEST</strong>
-
-    </div>
-
-
-    <div class="dashboard-stat">
-
-      <div class="small">Agents</div>
-
-      <strong>TEST</strong>
-
-    </div>
-
-
-    <div class="dashboard-stat">
-
-      <div class="small">Orders</div>
-
-      <strong>TEST</strong>
-
-    </div>
-
-  </div>
-
 
   <div class="card">
+    <h3>➕ Add New Product</h3>
 
-    <h3>⚙️ System Management</h3>
+    <label for="newProductName">Product Name</label>
+    <input
+      id="newProductName"
+      type="text"
+      placeholder="Enter product name"
+    >
 
+    <label for="newProductDescription">Description</label>
+    <textarea
+      id="newProductDescription"
+      rows="3"
+      placeholder="Enter product description"
+    ></textarea>
 
-    <button
-      class="primary"
-      onclick="comingSoon('User Management')">
+    <label for="newProductPrice">Price (RWF)</label>
+    <input
+      id="newProductPrice"
+      type="number"
+      min="1"
+      placeholder="Enter price"
+    >
 
-      👥 User Management
+    <label for="newProductImage">Product Image URL</label>
+    <input
+      id="newProductImage"
+      type="url"
+      placeholder="https://example.com/image.jpg"
+    >
 
+    <button onclick="addAdminProduct()">
+      Save Product
     </button>
 
-
-    <button
-      class="secondary"
-      onclick="comingSoon('Business Management')">
-
-      🏢 Business Management
-
-    </button>
-
-
-    <button
-      class="secondary"
-      onclick="comingSoon('Agent Management')">
-
-      🤝 Agent Management
-
-    </button>
-
-
-    <button
-      class="secondary"
-      onclick="comingSoon('Order Management')">
-
-      📦 Order Management
-
-    </button>
-
+    <p id="productManagementMessage"></p>
   </div>
-
 
   <div class="card">
+    <h3>📦 Manage Existing Products</h3>
 
-    <h3>🔐 Security</h3>
-
-    <p class="small">
-      Pi authentication and backend security will be
-      strengthened before Mainnet / Production.
-    </p>
-
+    <div id="adminProductsList">
+      Loading products...
+    </div>
   </div>
 
+</section>
 
-  <button
-    class="secondary"
-    onclick="showView('homeView')">
 
+<!-- NOTIFICATIONS VIEW -->
+<section id="notificationsView" class="view">
+
+  <button class="back-button" onclick="showView('homeView')">
     ← Back Home
-
   </button>
 
-</div>
+  <div class="card">
+    <h2>🔔 Notifications</h2>
 
+    <div id="notificationsList">
+      No new notifications.
+    </div>
+  </div>
 
+</section>
 
-<!-- FOOTER -->
-
-<div class="footer">
-
-  <strong>🟣 AMANA HUB</strong>
-
-  <p class="small">
-    Connect • Trade • Earn
-  </p>
-
-  <p class="small">
-    🧪 TEST / DEMO VERSION
-  </p>
-
-  <p class="small">
-    Built for Pi Network ecosystem testing.
-  </p>
-
-</div>
-<!-- =====================================
-     PART 3A / 2
-     AMANA HUB JAVASCRIPT
-===================================== -->
 
 <script>
-"use strict";
 
-/* CONFIG */
+// =====================================
+// AMANA HUB CONFIGURATION
+// =====================================
 
 const BACKEND_URL = "https://amana-hub.onrender.com";
 
@@ -1660,12 +756,23 @@ let currentAccessToken = null;
 let currentProduct = null;
 
 let cart = JSON.parse(localStorage.getItem("amanaCart") || "[]");
-let testOrders = JSON.parse(localStorage.getItem("amanaTestOrders") || "[]");
-let agentApplications = JSON.parse(localStorage.getItem("amanaAgentApplications") || "[]");
-let agentSales = JSON.parse(localStorage.getItem("amanaAgentSales") || "[]");
+
+let testOrders = JSON.parse(
+  localStorage.getItem("amanaTestOrders") || "[]"
+);
+
+let agentApplications = JSON.parse(
+  localStorage.getItem("amanaAgentApplications") || "[]"
+);
+
+let agentSales = JSON.parse(
+  localStorage.getItem("amanaAgentSales") || "[]"
+);
 
 
-/* PRODUCTS */
+// =====================================
+// PRODUCTS
+// =====================================
 
 const PRODUCTS = {
 
@@ -1674,29 +781,135 @@ const PRODUCTS = {
     name: "MONTI 7 in 1",
     price: 4500,
     icon: "🥣",
-    ingredients: "Ibishyimbo bya Fer, ubunyobwa, ibigori, soya, isukari, ingano n'umuceri."
+    description: "MONTI 7 in 1 product."
   },
 
   composite: {
     id: "composite",
-    name: "MONTI Composite Flour",
+    name: "Composite Flour",
     price: 4000,
     icon: "🌾",
-    ingredients: "Amasaka, ingano, uburo, soya n'ibigori."
+    description: "Composite Flour product."
   },
 
   super5k: {
     id: "super5k",
-    name: "MONTI Super 5K",
+    name: "Super 5K",
     price: 15000,
-    icon: "🥜",
-    ingredients: "Ibishyimbo bya Fer, soya, ibigori, isukari n'umunyu."
+    icon: "📦",
+    description: "Super 5K product."
   }
 
 };
 
 
-/* VIEW IDS */
+// =====================================
+// SAVE DATA
+// =====================================
+
+function saveData() {
+
+  localStorage.setItem(
+    "amanaCart",
+    JSON.stringify(cart)
+  );
+
+  localStorage.setItem(
+    "amanaTestOrders",
+    JSON.stringify(testOrders)
+  );
+
+  localStorage.setItem(
+    "amanaAgentApplications",
+    JSON.stringify(agentApplications)
+  );
+
+  localStorage.setItem(
+    "amanaAgentSales",
+    JSON.stringify(agentSales)
+  );
+
+}
+
+
+// =====================================
+// GENERAL HELPERS
+// =====================================
+
+function formatRWF(amount) {
+
+  return Number(amount || 0).toLocaleString("en-US") + " RWF";
+
+}
+
+
+function escapeHTML(value) {
+
+  return String(value ?? "").replace(/[&<>"']/g, function(char) {
+
+    const replacements = {
+      "&": "&amp;",
+      "<": "&lt;",
+      ">": "&gt;",
+      '"': "&quot;",
+      "'": "&#039;"
+    };
+
+    return replacements[char];
+
+  });
+
+}
+
+
+function authHeaders() {
+
+  const headers = {
+    "Content-Type": "application/json"
+  };
+
+  if (currentAccessToken) {
+
+    headers.Authorization = "Bearer " + currentAccessToken;
+
+  }
+
+  return headers;
+
+}
+
+
+async function apiRequest(path, options = {}) {
+
+  const response = await fetch(
+    BACKEND_URL + path,
+    {
+      ...options,
+      headers: {
+        ...authHeaders(),
+        ...(options.headers || {})
+      }
+    }
+  );
+
+  const data = await response.json().catch(() => ({}));
+
+  if (!response.ok) {
+
+    throw new Error(
+      data.error || data.message || "Request failed."
+    );
+
+  }
+
+  return data;
+
+}
+
+
+// =====================================
+// VIEW NAVIGATION
+// =====================================
 
 const VIEW_IDS = [
   "loginView",
@@ -1715,126 +928,138 @@ const VIEW_IDS = [
   "agentSuccessView",
   "agentDashboardView",
   "businessDashboardView",
-  "notificationsView",
-  "adminView"
+  "productManagementView",
+  "notificationsView"
 ];
 
 
-/* SHOW VIEW */
+function showView(viewId) {
 
-function showView(id) {
+  VIEW_IDS.forEach(function(id) {
 
-  VIEW_IDS.forEach(function(viewId) {
+    const view = document.getElementById(id);
 
-    const element = document.getElementById(viewId);
+    if (view) {
 
-    if (element) {
-      if (viewId === id) {
-        element.classList.remove("hidden");
-      } else {
-        element.classList.add("hidden");
-      }
+      view.classList.remove("active");
+
     }
 
   });
 
+  const selectedView = document.getElementById(viewId);
+
+  if (!selectedView) {
+
+    console.error("View not found:", viewId);
+
+    return;
+
+  }
+
+  selectedView.classList.add("active");
+
   window.scrollTo(0, 0);
 
-  if (id === "cartView") renderCart();
-  if (id === "ordersView") renderOrders();
-  if (id === "businessDashboardView") renderBusinessDashboard();
-  if (id === "agentDashboardView") renderAgentDashboard();
+
+  if (viewId === "marketplaceView") {
+
+  loadProductsFromNeon();
+
+}
+
+  if (viewId === "ordersView") {
+
+    loadMyOrders();
+
+  }
+
+  if (viewId === "agentDashboardView") {
+
+    loadAgentDashboard();
+
+  }
+
+  if (viewId === "businessDashboardView") {
+
+    renderBusinessDashboard();
+
+  }
+
+  if (viewId === "productManagementView") {
+
+    renderAdminProducts();
+
+  }
 
 }
 
 
-/* HELPERS */
-
-function formatRWF(amount) {
-  return Number(amount || 0).toLocaleString("en-US") + " RWF";
-}
-
-
-function saveData() {
-
-  localStorage.setItem("amanaTestOrders", JSON.stringify(testOrders));
-  localStorage.setItem("amanaAgentApplications", JSON.stringify(agentApplications));
-  localStorage.setItem("amanaAgentSales", JSON.stringify(agentSales));
-  localStorage.setItem("amanaCart", JSON.stringify(cart));
-
-}
-
-
-function escapeHTML(value) {
-
-  return String(value || "")
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;")
-    .replace(/'/g, "&#039;");
-
-}
-
-
-/* PI LOGIN */
-let piInitialization = null;
+// =====================================
+// PI NETWORK LOGIN
+// =====================================
 
 async function loginWithPi() {
 
-  const status = document.getElementById("loginStatus");
+  const message = document.getElementById("loginMessage");
+
+  if (message) {
+
+    message.textContent = "Opening Pi authentication...";
+
+  }
 
   try {
 
-    if (status) {
-      status.innerHTML = "⏳ Step 1: Checking Pi SDK...";
+    if (typeof Pi === "undefined") {
+
+      throw new Error(
+        "Pi Browser is required to login."
+      );
+
     }
 
-    if (typeof window.Pi === "undefined") {
-      throw new Error("Pi SDK not found. Open in Pi Browser.");
-    }
+    Pi.init({
+      version: "2.0",
+      sandbox: true
+    });
 
-    if (status) {
-      status.innerHTML = "⏳ Step 2: Initializing Pi SDK...";
-    }
 
-    if (!piInitialization) {
-      piInitialization = window.Pi.init({
-        version: "2.0",
-        sandbox: true
-      });
-    }
-
-    await piInitialization;
-
-    if (status) {
-      status.innerHTML = "⏳ Step 3: Opening Pi authentication...";
-    }
-
-    const authResult = await window.Pi.authenticate(
+    const auth = await Pi.authenticate(
       ["username", "payments"],
-      function(incompletePayment) {
-        console.log("Incomplete TEST payment:", incompletePayment);
+
+      function(payment) {
+
+        console.log(
+          "Incomplete payment:",
+          payment
+        );
+
       }
     );
 
-    if (!authResult || !authResult.accessToken) {
-      throw new Error("Pi did not return an access token.");
+
+    currentAccessToken = auth.accessToken;
+
+    currentUser = auth.user;
+
+
+    if (message) {
+
+      message.textContent = "Login successful.";
+
     }
 
-    currentUser = authResult.user || {};
-    currentAccessToken = authResult.accessToken;
 
-    const usernameElement = document.getElementById("username");
+    const welcome = document.getElementById("welcomeMessage");
 
-    if (usernameElement) {
-      usernameElement.textContent =
-        "@" + (currentUser.username || "Pi User");
+    if (welcome) {
+
+      welcome.textContent =
+        "Welcome, @" + currentUser.username;
+
     }
 
-    if (status) {
-      status.innerHTML = "✅ Pi Connected successfully!";
-    }
 
     showView("homeView");
 
@@ -1842,202 +1067,129 @@ async function loginWithPi() {
 
     console.error("Pi Login Error:", error);
 
-    piInitialization = null;
+    if (message) {
 
-    if (status) {
-      status.innerHTML = "❌ " + error.message;
+      message.textContent =
+        error.message || "Login failed. Please try again.";
+
     }
+
+    alert(
+      error.message || "Pi Network login failed."
+    );
 
   }
 
 }
 
-
-/* HOME */
-
-function goHome() {
-  showView("homeView");
-}
-
-
-/* MARKETPLACE */
-
-/* MARKETPLACE */
-
-async function showMarketplace() {
-
-  showView("marketplaceView");
-
-  await loadProductsFromNeon();
-
-}
-
-/* LOAD PRODUCTS FROM NEON */
-
-async function loadProductsFromNeon() {
-
-  try {
-
-    const response = await fetch(
-      BACKEND_URL + "/api/products"
-    );
-
-    if (!response.ok) {
-      throw new Error("Could not load products");
-    }
-
-    const data = await response.json();
-
-    if (!data.success || !Array.isArray(data.products)) {
-      throw new Error("Invalid products response");
-    }
-
-    const databaseProducts = {};
-
-    data.products.forEach(function(product) {
-
-      databaseProducts[product.id] = product;
-
-    });
-
-    const productCards = document.querySelectorAll(
-      "#marketplaceView .product"
-    );
-
-    productCards.forEach(function(card) {
-
-      const button = card.querySelector("button[onclick]");
-
-      if (!button) return;
-
-      const match = button.getAttribute("onclick").match(
-        /showProduct\(['"]([^'"]+)['"]\)/
-      );
-
-      if (!match) return;
-
-      const frontendId = match[1];
-
-      const databaseId =
-        frontendId === "super5k" ? "super" : frontendId;
-
-      const databaseProduct = databaseProducts[databaseId];
-
-      if (!databaseProduct || !databaseProduct.active) {
-
-        card.style.display = "none";
-        return;
-
-      }
-
-      card.style.display = "";
-
-      const localProduct = PRODUCTS[frontendId];
-
-      if (!localProduct) return;
-
-      localProduct.price = Number(databaseProduct.price);
-
-      const priceElement = card.querySelector(".price");
-
-      if (priceElement) {
-        priceElement.textContent =
-          formatRWF(localProduct.price);
-      }
-
-    });
-
-  } catch (error) {
-
-    console.error("Neon products error:", error);
-
-  }
-
-}
-/* PRODUCT DETAILS */
+// =====================================
+// PRODUCT DETAILS
+// =====================================
 
 function showProduct(productId) {
 
-  const product = PRODUCTS[productId];
+  const product = PRODUCTS[String(productId)];
 
   if (!product) {
+
     alert("Product not found.");
+
     return;
+
   }
 
   currentProduct = product;
 
-  const name = document.getElementById("productName");
-  const price = document.getElementById("productPrice");
-  const ingredients = document.getElementById("productIngredients");
-  const icon = document.getElementById("productIcon");
+  document.getElementById("productName").textContent =
+    product.name;
 
-  if (name) name.textContent = product.name;
+  const iconContainer =
+    document.getElementById("productIcon");
 
-  if (price) price.textContent = formatRWF(product.price);
+  iconContainer.replaceChildren();
 
-  if (ingredients) {
-    ingredients.innerHTML =
-      escapeHTML(product.ingredients) +
-      "<br><br><small>All ingredients are roasted before being processed.</small>";
+  if (product.image_url) {
+
+    try {
+
+      const imageURL = new URL(product.image_url);
+
+      if (imageURL.protocol === "https:") {
+
+        const image = document.createElement("img");
+
+        image.src = imageURL.href;
+        image.alt = product.name;
+
+        image.style.width = "100%";
+        image.style.maxHeight = "250px";
+        image.style.objectFit = "contain";
+
+        iconContainer.appendChild(image);
+
+      } else {
+
+        iconContainer.textContent = product.icon || "📦";
+
+      }
+
+    } catch (error) {
+
+      iconContainer.textContent = product.icon || "📦";
+
+    }
+
+  } else {
+
+    iconContainer.textContent = product.icon || "📦";
+
   }
 
-  if (icon) icon.textContent = product.icon;
+  document.getElementById("productDescription").textContent =
+    product.description || "";
 
-  const quantity = document.getElementById("quantityInput");
+  document.getElementById("productPrice").textContent =
+    formatRWF(product.price);
 
-  if (quantity) quantity.value = 1;
-
-  const total = document.getElementById("productTotal");
-
-  if (total) total.textContent = formatRWF(product.price);
+  document.getElementById("quantityInput").value = 1;
 
   showView("productView");
 
 }
 
-
-/* PRODUCT QUANTITY */
-
-function updateProductTotal() {
-
-  if (!currentProduct) return;
-
-  const quantityElement = document.getElementById("quantityInput");
-  const totalElement = document.getElementById("productTotal");
-
-  const quantity = Math.max(
-    1,
-    Number(quantityElement ? quantityElement.value : 1)
-  );
-
-  if (totalElement) {
-    totalElement.textContent =
-      formatRWF(currentProduct.price * quantity);
-  }
-
-}
-
-
-/* ADD TO CART */
+// =====================================
+// ADD PRODUCT TO CART
+// =====================================
 
 function addToCart() {
 
   if (!currentProduct) {
+
     alert("Please select a product.");
+
     return;
+
   }
 
-  const quantityElement = document.getElementById("quantityInput");
-
-  const quantity = Math.max(
-    1,
-    Number(quantityElement ? quantityElement.value : 1)
+  const quantity = Number(
+    document.getElementById("quantityInput").value
   );
 
+  if (!Number.isInteger(quantity) || quantity < 1) {
+
+    alert("Please enter a valid quantity.");
+
+    return;
+
+  }
+
+
   const existing = cart.find(function(item) {
+
     return item.id === currentProduct.id;
+
   });
+
 
   if (existing) {
 
@@ -2046,95 +1198,95 @@ function addToCart() {
   } else {
 
     cart.push({
+
       id: currentProduct.id,
       name: currentProduct.name,
       price: currentProduct.price,
-      quantity: quantity,
-      icon: currentProduct.icon
+      icon: currentProduct.icon,
+      quantity: quantity
+
     });
 
   }
 
+
   saveData();
 
-  alert("✅ Added to Test Cart.");
+  alert("Product added to cart successfully.");
 
   showView("cartView");
 
 }
 
 
-/* CART */
-
-function showCart() {
-  showView("cartView");
-}
-
+// =====================================
+// RENDER CART
+// =====================================
 
 function renderCart() {
 
-  const container = document.getElementById("cartList");
+  const container = document.getElementById("cartItems");
 
-  if (!container) return;
+  const totalElement = document.getElementById("cartTotal");
+
+  if (!container || !totalElement) return;
+
 
   if (cart.length === 0) {
 
-    container.innerHTML =
-      "<p class='small'>🛒 Test Cart is empty.</p>";
+    container.innerHTML = "<p>Your cart is empty.</p>";
 
-    const total = document.getElementById("cartTotal");
-
-    if (total) total.textContent = formatRWF(0);
+    totalElement.textContent = "Total: 0 RWF";
 
     return;
+
   }
 
-  let html = "";
-  let grandTotal = 0;
+
+  let total = 0;
+
+  container.innerHTML = "";
+
 
   cart.forEach(function(item, index) {
 
-    const itemTotal = item.price * item.quantity;
+    const subtotal = item.price * item.quantity;
 
-    grandTotal += itemTotal;
+    total += subtotal;
 
-    html += `
-      <div class="card">
 
-        <h3>
-          ${item.icon || "📦"}
-          ${escapeHTML(item.name)}
-        </h3>
+    const div = document.createElement("div");
 
-        <p class="small">
-          ${formatRWF(item.price)} × ${item.quantity}
-        </p>
+    div.className = "card";
 
-        <strong>${formatRWF(itemTotal)}</strong>
+    div.innerHTML = `
 
-        <br><br>
+      <h3>${escapeHTML(item.icon)} ${escapeHTML(item.name)}</h3>
 
-        <button
-          class="secondary"
-          onclick="removeFromCart(${index})">
-          🗑️ Remove
-        </button>
+      <p>Price: ${formatRWF(item.price)}</p>
 
-      </div>
+      <p>Quantity: ${item.quantity}</p>
+
+      <p>Subtotal: ${formatRWF(subtotal)}</p>
+
+      <button class="danger"
+        onclick="removeCartItem(${index})">
+        Remove
+      </button>
+
     `;
+
+    container.appendChild(div);
 
   });
 
-  container.innerHTML = html;
 
-  const total = document.getElementById("cartTotal");
-
-  if (total) total.textContent = formatRWF(grandTotal);
+  totalElement.textContent = "Total: " + formatRWF(total);
 
 }
 
 
-function removeFromCart(index) {
+function removeCartItem(index) {
 
   cart.splice(index, 1);
 
@@ -2144,267 +1296,117 @@ function removeFromCart(index) {
 
 }
 
-/* ORDER */
-/* SHOW CUSTOMER ORDER DETAILS */
 
-async function showOrderDetails(orderId) {
+// =====================================
+// ORDER REVIEW
+// =====================================
 
-  const box = document.getElementById("orderDetailsBox");
-
-  if (!box) {
-    alert("Order Details section not found.");
-    return;
-  }
-
-  if (!currentAccessToken) {
-    alert("Please login with Pi first.");
-    return;
-  }
-
-  box.innerHTML =
-    "<p class='small'>Loading order details...</p>";
-
-  showView("orderDetailsView");
-
-  try {
-
-    const response = await fetch(
-      `${BACKEND_URL}/api/orders`,
-      {
-        method: "GET",
-        headers: {
-          "Authorization": `Bearer ${currentAccessToken}`
-        }
-      }
-    );
-
-    const data = await response.json();
-
-    if (!response.ok) {
-      throw new Error(data.error || "Failed to load order.");
-    }
-
-    const orders = data.orders || [];
-
-    const order = orders.find(function(item) {
-      return item.id === orderId;
-    });
-
-    if (!order) {
-      box.innerHTML =
-        "<p class='small'>Order not found.</p>";
-      return;
-    }
-
-    /* CUSTOMER DETAILS */
-
-    let html = `
-      <h3>🧾 ${escapeHTML(order.id)}</h3>
-
-      <div class="card">
-
-        <h3>👤 Customer Details</h3>
-
-        <p>
-          Customer Name:
-          <strong>
-            ${escapeHTML(order.customer || "Not provided")}
-          </strong>
-        </p>
-
-        <p>
-          📱 Phone Number:
-          <strong>
-            ${escapeHTML(order.phone || "Not provided")}
-          </strong>
-        </p>
-
-        <p>
-          📍 Location:
-          <strong>
-            ${escapeHTML(order.location || "Not provided")}
-          </strong>
-        </p>
-
-        <p>
-          📝 Customer Notes:
-          <strong>
-            ${escapeHTML(order.notes || "No additional notes")}
-          </strong>
-        </p>
-
-      </div>
-
-      <hr>
-
-      <h3>📦 Ordered Products</h3>
-    `;
-
-    /* ORDERED PRODUCTS */
-
-    const items = Array.isArray(order.items)
-      ? order.items
-      : [];
-
-    items.forEach(function(item) {
-
-      const quantity = Number(item.quantity) || 0;
-      const price = Number(item.price) || 0;
-
-      const subtotal = Number(item.total) ||
-        (price * quantity);
-
-      html += `
-        <div class="card">
-
-          <h3>
-            📦 ${escapeHTML(item.productName || "Product")}
-          </h3>
-
-          <p>
-            Quantity:
-            ${quantity}
-          </p>
-
-          <p>
-            Price:
-            ${formatRWF(price)}
-          </p>
-
-          <p>
-            Subtotal:
-            <strong>${formatRWF(subtotal)}</strong>
-          </p>
-
-        </div>
-      `;
-
-    });
-
-    /* ORDER SUMMARY */
-
-    html += `
-      <hr>
-
-      <h3>Total: ${formatRWF(order.total)}</h3>
-
-      <p>
-        Status:
-        <strong>${escapeHTML(order.status || "")}</strong>
-      </p>
-
-      <p class="small">
-        Order Date:
-        ${escapeHTML(order.created_at || "")}
-      </p>
-    `;
-
-    box.innerHTML = html;
-
-  } catch (error) {
-
-    console.error("Order details error:", error);
-
-    box.innerHTML =
-      "<p class='small'>Unable to load order details.</p>";
-
-  }
-
-}
-
-function reviewOrder() {
+function reviewTestOrder() {
 
   if (cart.length === 0) {
-    alert("🛒 Test Cart is empty.");
+
+    alert("Your cart is empty.");
+
     return;
+
   }
 
-  const nameElement = document.getElementById("orderName");
-  const phoneElement = document.getElementById("orderPhone");
-  const locationElement = document.getElementById("orderLocation");
-  const notesElement = document.getElementById("orderNotes");
 
-  const customerName = nameElement ? nameElement.value.trim() : "";
-  const customerPhone = phoneElement ? phoneElement.value.trim() : "";
-  const customerLocation = locationElement ? locationElement.value.trim() : "";
-  const customerNotes = notesElement ? notesElement.value.trim() : "";
+  const name = document.getElementById("orderName").value.trim();
 
-  if (!customerName || !customerPhone || !customerLocation) {
-    alert("Please fill in Name, Phone and Location.");
+  const phone = document.getElementById("orderPhone").value.trim();
+
+  const location = document.getElementById("orderLocation").value.trim();
+
+  const notes = document.getElementById("orderNotes").value.trim();
+
+
+  if (!name || !phone || !location) {
+
+    alert("Please complete your name, phone and location.");
+
     return;
+
   }
 
-  const review = document.getElementById("orderReviewBox");
 
-  if (!review) {
-    alert("❌ Order Review section not found.");
-    return;
-  }
-
-  let html = "";
   let total = 0;
+
+  let itemsHTML = "";
+
 
   cart.forEach(function(item) {
 
-    const itemTotal = item.price * item.quantity;
+    const subtotal = item.price * item.quantity;
 
-    total += itemTotal;
+    total += subtotal;
 
-    html += `
+    itemsHTML += `
+
       <p>
-        ${item.icon || "📦"}
-        <strong>${escapeHTML(item.name)}</strong>
+        ${escapeHTML(item.name)}
         × ${item.quantity}
-        — ${formatRWF(itemTotal)}
+        = ${formatRWF(subtotal)}
       </p>
+
     `;
 
   });
 
-  html += `
+
+  document.getElementById("orderReviewDetails").innerHTML = `
+
+    <h3>Customer Details</h3>
+
+    <p>Name: ${escapeHTML(name)}</p>
+
+    <p>Phone: ${escapeHTML(phone)}</p>
+
+    <p>Location: ${escapeHTML(location)}</p>
+
+    <p>Notes: ${escapeHTML(notes || "None")}</p>
+
     <hr>
 
-    <p><strong>Total: ${formatRWF(total)}</strong></p>
+    <h3>Ordered Products</h3>
 
-    <p class="small">Customer: ${escapeHTML(customerName)}</p>
-    <p class="small">Phone: ${escapeHTML(customerPhone)}</p>
-    <p class="small">Location: ${escapeHTML(customerLocation)}</p>
-    <p class="small">Notes: ${escapeHTML(customerNotes || "None")}</p>
-    <p class="small">🧪 TEST ORDER ONLY</p>
+    ${itemsHTML}
+
+    <hr>
+
+    <h3>Total: ${formatRWF(total)}</h3>
+
   `;
 
-  review.innerHTML = html;
 
   showView("orderReviewView");
 
 }
-/* SUBMIT TEST ORDER - SAVE TO NEON */
+
+
+// =====================================
+// SUBMIT CUSTOMER ORDER
+// =====================================
 
 async function submitTestOrder() {
 
+  if (!currentAccessToken || !currentUser) {
+    alert("Please login with Pi Network first.");
+    return;
+  }
+
   if (cart.length === 0) {
-    alert("Cart is empty.");
+    alert("Your cart is empty.");
     return;
   }
 
-  if (!currentAccessToken) {
-    alert("Please login with Pi first.");
-    return;
-  }
+  const customer = document.getElementById("orderName").value.trim();
+  const phone = document.getElementById("orderPhone").value.trim();
+  const location = document.getElementById("orderLocation").value.trim();
+  const notes = document.getElementById("orderNotes").value.trim();
 
-    const name = document.getElementById("orderName");
-  const phone = document.getElementById("orderPhone");
-  const location = document.getElementById("orderLocation");
-  const notes = document.getElementById("orderNotes");
-
-  const customerNotes = notes ? notes.value.trim() : "";
-  const customerName = name ? name.value.trim() : "";
-  const customerPhone = phone ? phone.value.trim() : "";
-  const customerLocation = location ? location.value.trim() : "";
-
-  if (!customerName || !customerPhone || !customerLocation) {
-    alert("Please complete the order form.");
-    showView("orderFormView");
+  if (!customer || !phone || !location) {
+    alert("Please complete your name, phone and location.");
     return;
   }
 
@@ -2412,538 +1414,303 @@ async function submitTestOrder() {
 
   const items = cart.map(function(item) {
 
-    const itemTotal = item.price * item.quantity;
+    const itemTotal = Number(item.price) * Number(item.quantity);
 
     total += itemTotal;
 
     return {
       productId: item.id,
       productName: item.name,
-      price: item.price,
-      quantity: item.quantity,
+      price: Number(item.price),
+      quantity: Number(item.quantity),
       total: itemTotal
     };
 
   });
 
   const order = {
-
-    id: "ORDER-" + Math.floor(100000 + Math.random() * 900000),
-    customer: customerName,
-    phone: customerPhone,
-    location: customerLocation,
-    notes: customerNotes,
+    id: "ORDER-" + Date.now(),
+    customer: customer,
+    phone: phone,
+    location: location,
+    notes: notes,
     items: items,
     total: total,
     status: "TEST SUBMITTED",
-    createdAt: new Date().toLocaleString()
-
+    createdAt: new Date().toISOString()
   };
 
   try {
 
-    const response = await fetch(
-      BACKEND_URL + "/api/orders",
-      {
-        method: "POST",
+    const result = await apiRequest("/api/orders", {
+      method: "POST",
+      body: JSON.stringify(order)
+    });
 
-        headers: {
-          "Content-Type": "application/json",
-          "Authorization": "Bearer " + currentAccessToken
-        },
+    const savedOrder = result.order || order;
 
-        body: JSON.stringify(order)
-      }
-    );
-
-    const data = await response.json();
-
-    if (!response.ok || !data.success) {
-      throw new Error(
-        data.error || "Failed to save order."
-      );
-    }
-
-    // SAVE ORDER LOCALLY AFTER NEON SUCCESS
-    testOrders.unshift(order);
+    testOrders.unshift(savedOrder);
 
     cart = [];
 
     saveData();
 
-    const orderNumber =
-      document.getElementById("submittedOrderNumber");
-
-    if (orderNumber) {
-      orderNumber.textContent = order.id;
-    }
-
-    const submittedDetails =
-      document.getElementById("submittedOrderDetails");
-
-    if (submittedDetails) {
-
-      submittedDetails.innerHTML = `
-        <p><strong>Customer:</strong> ${escapeHTML(order.customer)}</p>
-        <p><strong>Phone:</strong> ${escapeHTML(order.phone)}</p>
-        <p><strong>Location:</strong> ${escapeHTML(order.location)}</p>
-        <p><strong>Total:</strong> ${formatRWF(order.total)}</p>
-        <p><strong>Status:</strong> 🧪 TEST SUBMITTED</p>
-        <p class="small">${escapeHTML(order.createdAt)}</p>
-      `;
-
-    }
+    document.getElementById("submittedOrderDetails").innerHTML = `
+      <p>Order ID: ${escapeHTML(savedOrder.id)}</p>
+      <p>Customer: ${escapeHTML(customer)}</p>
+      <p>Phone: ${escapeHTML(phone)}</p>
+      <p>Location: ${escapeHTML(location)}</p>
+      <p>Total: ${formatRWF(total)}</p>
+      <p>Status: TEST SUBMITTED</p>
+    `;
 
     showView("orderSubmittedView");
-
-    alert("Order successfully saved to AMANA HUB!");
 
   } catch (error) {
 
     console.error("Order submission error:", error);
 
-    alert(
-      "Order was not saved. Please try again.\n" +
-      error.message
-    );
+    alert("Order could not be submitted: " + error.message);
 
   }
 
 }
-/* ORDERS */
-
-/* SHOW CUSTOMER ORDERS */
-
-function showOrders() {
-
-  showView("ordersView");
-
-}
 
 
-/* RENDER CUSTOMER ORDERS */
+// =====================================
+// LOAD CUSTOMER ORDERS
+// =====================================
 
-async function renderOrders() {
+async function loadMyOrders() {
 
   const container = document.getElementById("ordersList");
 
   if (!container) return;
 
-  if (!currentAccessToken) {
-
-    container.innerHTML =
-      "<p class='small'>Please login with Pi to view your orders.</p>";
-
-    return;
-  }
-
-  container.innerHTML =
-    "<p class='small'>Loading your orders...</p>";
+  container.innerHTML = "Loading orders...";
 
   try {
 
-    const response = await fetch(
-      `${BACKEND_URL}/api/orders`,
-      {
-        method: "GET",
-        headers: {
-          "Authorization": `Bearer ${currentAccessToken}`
-        }
-      }
-    );
+    const result = await apiRequest("/api/orders");
 
-    const data = await response.json();
-
-    if (!response.ok) {
-      throw new Error(
-        data.error || "Failed to load orders."
-      );
-    }
-
-    const orders = data.orders || [];
+    const orders = result.orders || [];
 
     if (orders.length === 0) {
-      container.innerHTML =
-        "<p class='small'>No orders found.</p>";
+
+      container.innerHTML = "<p>You have no orders yet.</p>";
+
       return;
+
     }
 
-    let html = "";
+    container.innerHTML = "";
 
     orders.forEach(function(order) {
 
-      const orderDate =
-        order.created_at || order.createdAt || "";
+      const div = document.createElement("div");
 
-      html += `
-        <div class="card">
+      div.className = "card";
 
-          <h3>🧾 ${escapeHTML(order.id)}</h3>
-
-          <p>
-            Customer:
-            ${escapeHTML(order.customer || "")}
-          </p>
-
-          <p>
-            Total:
-            ${formatRWF(order.total)}
-          </p>
-
-          <p>
-            Status:
-            <strong>${escapeHTML(order.status || "")}</strong>
-          </p>
-
-          <p class="small">
-            ${escapeHTML(orderDate)}
-          </p>
-
-          <button
-            class="primary"
-            data-order-id="${escapeHTML(order.id)}"
-            onclick="showOrderDetails(this.dataset.orderId)">
-            📦 View Order Details
-          </button>
-
-        </div>
+      div.innerHTML = `
+        <h3>📦 ${escapeHTML(order.id || order.order_id || "Order")}</h3>
+        <p>Status: ${escapeHTML(order.status || "PENDING")}</p>
+        <p>Total: ${formatRWF(order.total || order.total_amount || 0)}</p>
       `;
+
+      container.appendChild(div);
 
     });
 
-    container.innerHTML = html;
-
   } catch (error) {
 
-    console.error("Load customer orders error:", error);
+    console.error(error);
 
     container.innerHTML =
-      "<p class='small'>Unable to load your orders. Please try again.</p>";
+      "<p>Unable to load orders. Please try again.</p>";
 
   }
 
 }
 
-/* AGENT APPLICATION */
+
+// =====================================
+// SUBMIT AGENT APPLICATION
+// =====================================
+
 async function submitAgentApplication() {
 
-  const name = document.getElementById("agentName").value.trim();
-  const phone = document.getElementById("agentPhone").value.trim();
-  const location = document.getElementById("agentLocation").value.trim();
-  const product = document.getElementById("agentProduct").value;
-  const experience = document.getElementById("agentExperience").value.trim();
+  const name =
+    document.getElementById("agentName").value.trim();
 
-  if (!name || !phone || !location) {
-    alert("⚠️ Please fill in Full Name, Phone and Location.");
-    return;
-  }
+  const phone =
+    document.getElementById("agentPhone").value.trim();
 
-  if (!currentAccessToken) {
-    alert("⚠️ Please login with Pi Network first.");
-    return;
-  }
+  const location =
+    document.getElementById("agentLocation").value.trim();
 
-  try {
+  const product =
+    document.getElementById("agentProduct").value;
 
-    const response = await fetch(
-      `${BACKEND_URL}/api/agents/applications`,
-      {
-        method: "POST",
+  const experience =
+    document.getElementById("agentExperience").value.trim();
 
-        headers: {
-          "Content-Type": "application/json",
-          "Authorization": `Bearer ${currentAccessToken}`
-        },
+  const message =
+    document.getElementById("agentApplicationMessage");
 
-        body: JSON.stringify({
-          name: name,
-          phone: phone,
-          location: location,
-          product: product,
-          experience: experience
-        })
-      }
-    );
+  if (!currentAccessToken || !currentUser) {
 
-    const data = await response.json();
-
-    if (!response.ok) {
-      throw new Error(data.error || "Application submission failed.");
-    }
-
-    const applicationNumber =
-  document.getElementById("applicationNumber");
-
-if (applicationNumber && data.application) {
-  applicationNumber.textContent = data.application.id;
-}
-
-alert("✅ Agent Application submitted successfully!");
-
-showView("agentSuccessView");
-
-  } catch (error) {
-
-    console.error("Agent Application Error:", error);
-
-    alert("❌ Submission failed: " + error.message);
-
-  }
-
-}
-
-/* AGENT DASHBOARD */
-
-function showAgentDashboard() {
-  showView("agentDashboardView");
-}
-
-
-async function renderAgentDashboard() {
-        if (currentAccessToken) {
-    try {
-      const response = await fetch(
-        `${BACKEND_URL}/api/agents/sales`,
-        {
-          headers: {
-            "Authorization": `Bearer ${currentAccessToken}`
-          }
-        }
-      );
-
-      const data = await response.json();
-
-      if (!response.ok) {
-        throw new Error(data.error || "Failed to load sales.");
-      }
-
-      if (Array.isArray(data.sales)) {
-        agentSales = data.sales.map(function(sale) {
-          return {
-            id: sale.id,
-            productId: sale.product_id,
-            productName: sale.product_name,
-            quantity: Number(sale.quantity),
-            salesValue: Number(sale.sales_value),
-            commission: Number(sale.commission),
-            status: sale.status,
-            createdAt: sale.created_at
-          };
-        });
-
-        saveData();
-      }
-
-    } catch (error) {
-      console.error("Could not load sales from Neon:", error);
-    }
-  }
-
-  const approved = agentApplications.filter(function(item) {
-    return item.status === "APPROVED";
-  }).length;
-
-  const salesValue = agentSales.reduce(function(total, sale) {
-    return total + Number(sale.salesValue || 0);
-  }, 0);
-
-  const commission = agentSales.reduce(function(total, sale) {
-
-    if (sale.status !== "VERIFIED") return total;
-
-    return total + Number(sale.commission || 0);
-
-  }, 0);
-
-  const idElement = document.getElementById("agentIdDisplay");
-
-  if (idElement) idElement.textContent = "AGENT-883311";
-
-  const countElement = document.getElementById("agentSalesCount");
-
-  if (countElement) countElement.textContent = agentSales.length;
-
-  const salesElement = document.getElementById("agentSalesValue");
-
-  if (salesElement) salesElement.textContent = formatRWF(salesValue);
-
-  const commissionElement = document.getElementById("agentCommission");
-
-  if (commissionElement) commissionElement.textContent = formatRWF(commission);
-
-  const amountElement = document.getElementById("commissionAmount");
-
-  if (amountElement) amountElement.textContent = formatRWF(commission);
-
-  const products = document.getElementById("agentProductsList");
-
-  if (products) {
-
-    products.innerHTML = `
-      <div class="card">
-        <strong>🥣 MONTI 7 in 1</strong>
-        <p class="small">TEST Agent Product</p>
-      </div>
-
-      <div class="card">
-        <strong>🌾 MONTI Composite Flour</strong>
-        <p class="small">TEST Agent Product</p>
-      </div>
-
-      <div class="card">
-        <strong>🥜 MONTI Super 5K</strong>
-        <p class="small">TEST Agent Product</p>
-      </div>
-    `;
-
-  }
-
-  const salesList = document.getElementById("agentSalesList");
-
-  if (salesList) {
-
-    if (agentSales.length === 0) {
-
-      salesList.innerHTML =
-        "<p class='small'>No TEST sales yet.</p>";
-
-    } else {
-
-      let html = "";
-
-      agentSales.forEach(function(sale) {
-
-        html += `
-          <div class="card">
-
-            <strong>${escapeHTML(sale.productName)}</strong>
-
-            <p>Quantity: ${sale.quantity} KG</p>
-
-            <p>Sales: ${formatRWF(sale.salesValue)}</p>
-
-            <p>Commission: ${formatRWF(sale.commission)}</p>
-
-            <p class="small">
-              Status:
-              <strong>${escapeHTML(sale.status || "PENDING")}</strong>
-            </p>
-
-            <p class="small">
-              ${
-                sale.status === "VERIFIED"
-                ? "✅ Sale Verified — Commission Approved"
-                : sale.status === "REJECTED"
-                ? "❌ Sale Rejected — No Commission"
-                : "⏳ Pending Business Verification"
-              }
-            </p>
-
-          </div>
-        `;
-
-      });
-
-      salesList.innerHTML = html;
-
-    }
-
-  }
-
-  const profile = document.getElementById("agentProfileBox");
-
-  if (profile) {
-
-    profile.innerHTML = `
-      <p><strong>Agent ID:</strong> AGENT-883311</p>
-      <p><strong>Status:</strong> ${approved > 0 ? "APPROVED" : "TEST PROFILE"}</p>
-    `;
-
-  }
-
-}
-
-
-/* TEST SALE */
-
-async function submitAgentSale() {
-
-  const productSelect = document.getElementById("agentSaleProduct");
-  const quantityInput = document.getElementById("agentSaleQuantity");
-
-  if (!productSelect || !quantityInput) {
-    alert("Sale form not found.");
-    return;
-  }
-
-  const quantity = Number(quantityInput.value);
-
-  if (!Number.isFinite(quantity) || quantity <= 0) {
-    alert("Please enter a valid quantity in KG.");
-    return;
-  }
-
-  if (!currentAccessToken) {
     alert("Please login with Pi Network first.");
+
     return;
+
   }
 
-  const productId = productSelect.value;
+  if (!name || !phone || !location || !product) {
+
+    alert("Please complete all required fields.");
+
+    return;
+
+  }
+
+  message.textContent = "Submitting application...";
 
   try {
 
-    const response = await fetch(
-      `${BACKEND_URL}/api/agents/sales`,
-      {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "Authorization": `Bearer ${currentAccessToken}`
-        },
-        body: JSON.stringify({
-          productId: productId,
-          quantity: quantity
-        })
-      }
-    );
+    const result = await apiRequest("/api/agents/applications", {
+      method: "POST",
+      body: JSON.stringify({
+        name: name,
+        phone: phone,
+        location: location,
+        product: product,
+        experience: experience
+      })
+    });
 
-    const data = await response.json();
+    const application = result.application || result;
 
-    if (!response.ok) {
-      throw new Error(data.error || "Sale submission failed.");
-    }
-
-    const savedSale = data.sale;
-
-    const sale = {
-      id: savedSale.id,
-      productId: savedSale.product_id,
-      productName: savedSale.product_name,
-      quantity: Number(savedSale.quantity),
-      salesValue: Number(savedSale.sales_value),
-      commission: Number(savedSale.commission),
-      status: savedSale.status,
-      createdAt: savedSale.created_at
-    };
-
-    agentSales.unshift(sale);
+    agentApplications.unshift(application);
 
     saveData();
 
-    renderAgentDashboard();
+    document.getElementById("agentSuccessMessage").textContent =
+      "Your application has been received. Please wait for review.";
 
-    quantityInput.value = "";
-
-    alert(
-      "Sale saved successfully to Neon!\n" +
-      "Quantity: " + quantity + " KG\n" +
-      "Expected commission: " + sale.commission + " RWF\n" +
-      "Status: PENDING BUSINESS VERIFICATION"
-    );
+    showView("agentSuccessView");
 
   } catch (error) {
 
-    console.error("Agent Sale Error:", error);
+    console.error(error);
+
+    message.textContent = error.message;
+
+    alert("Application failed: " + error.message);
+
+  }
+
+}
+
+
+// =====================================
+// LOAD AGENT DASHBOARD
+// =====================================
+
+async function loadAgentDashboard() {
+
+  const profile =
+    document.getElementById("agentProfileInfo");
+
+  const salesContainer =
+    document.getElementById("agentSalesList");
+
+  if (!currentUser) {
+
+    if (profile) profile.textContent = "Please login first.";
+
+    return;
+
+  }
+
+  if (profile) {
+
+    profile.textContent =
+      "Pi Username: @" + currentUser.username;
+
+  }
+
+  try {
+
+    const result = await apiRequest("/api/agents/sales");
+
+    agentSales = result.sales || [];
+
+    saveData();
+
+    renderAgentSales();
+
+  } catch (error) {
+
+    console.error("Agent sales:", error);
+
+    if (salesContainer) {
+
+      salesContainer.textContent =
+        "Unable to load sales. Please try again.";
+
+    }
+
+  }
+
+}
+
+
+// =====================================
+// SUBMIT AGENT SALE
+// =====================================
+
+async function submitAgentSale() {
+
+  const productId =
+    document.getElementById("saleProduct").value;
+
+  const quantity =
+    Number(document.getElementById("saleQuantity").value);
+
+  const message =
+    document.getElementById("saleMessage");
+
+  if (!productId || !Number.isInteger(quantity) || quantity <= 0) {
+
+    alert("Please select a product and enter a valid quantity.");
+
+    return;
+
+  }
+
+  message.textContent = "Submitting sale...";
+
+  try {
+
+    await apiRequest("/api/agents/sales", {
+      method: "POST",
+      body: JSON.stringify({
+        productId: productId,
+        quantity: quantity
+      })
+    });
+
+    message.textContent = "Sale submitted successfully.";
+
+    document.getElementById("saleQuantity").value = "";
+
+    await loadAgentDashboard();
+
+  } catch (error) {
+
+    console.error(error);
+
+    message.textContent = error.message;
 
     alert("Sale submission failed: " + error.message);
 
@@ -2951,624 +1718,885 @@ async function submitAgentSale() {
 
 }
 
-/* BUSINESS SALES - LOAD AND VERIFY FROM NEON */
 
-async function renderBusinessSales() {
+// =====================================
+// RENDER AGENT SALES
+// =====================================
 
-  const salesList = document.getElementById("businessSalesList");
+function renderAgentSales() {
 
-  if (!salesList) return;
+  const container =
+    document.getElementById("agentSalesList");
 
-  if (!currentAccessToken) {
-    salesList.innerHTML =
-      "<p class='small'>Please login with Pi Network first.</p>";
-    return;
+  if (!container) return;
+
+  let totalCommission = 0;
+  let pending = 0;
+  let verified = 0;
+
+  container.innerHTML = "";
+
+  if (agentSales.length === 0) {
+
+    container.innerHTML = "<p>No sales submitted yet.</p>";
+
   }
 
-  salesList.innerHTML =
-    "<p class='small'>Loading sales from Neon...</p>";
+  agentSales.forEach(function(sale) {
+
+    const status = String(sale.status || "PENDING").toUpperCase();
+
+    if (status === "VERIFIED") {
+
+      verified++;
+
+      totalCommission += Number(sale.commission || 0);
+
+    }
+
+    if (status === "PENDING") {
+
+      pending++;
+
+    }
+
+    const div = document.createElement("div");
+
+    div.className = "card";
+
+    div.innerHTML = `
+      <h3>${escapeHTML(sale.product_name || sale.productName || "Product")}</h3>
+      <p>Quantity: ${escapeHTML(sale.quantity || 0)} KG</p>
+      <p>Commission: ${formatRWF(sale.commission || 0)}</p>
+      <p>Status: <strong>${escapeHTML(status)}</strong></p>
+    `;
+
+    container.appendChild(div);
+
+  });
+
+  document.getElementById("agentTotalSales").textContent =
+    agentSales.length;
+
+  document.getElementById("agentPendingSales").textContent =
+    pending;
+
+  document.getElementById("agentVerifiedSales").textContent =
+    verified;
+
+  document.getElementById("agentTotalCommission").textContent =
+    formatRWF(totalCommission);
+
+}
+
+
+// =====================================
+// BUSINESS DASHBOARD
+// =====================================
+
+async function renderBusinessDashboard() {
+
+  if (!currentAccessToken) {
+
+    alert("Please login with Pi Network first.");
+
+    showView("loginView");
+
+    return;
+
+  }
+
+  await Promise.all([
+    renderBusinessApplications(),
+    renderBusinessSales(),
+    renderBusinessOrders()
+  ]);
+
+}
+
+
+// =====================================
+// BUSINESS APPLICATIONS
+// =====================================
+
+async function renderBusinessApplications() {
+
+  const container =
+    document.getElementById("businessApplications");
+
+  if (!container) return;
+
+  container.innerHTML = "Loading applications...";
 
   try {
 
-    const response = await fetch(
-      `${BACKEND_URL}/api/admin/agents/sales`,
-      {
-        method: "GET",
-        headers: {
-          "Authorization": `Bearer ${currentAccessToken}`
-        }
-      }
+    const result = await apiRequest(
+      "/api/admin/agents/applications"
     );
 
-    const data = await response.json();
+    const applications = result.applications || [];
 
-    if (!response.ok) {
-      throw new Error(data.error || "Failed to load sales.");
-    }
+    let pending = 0;
+    let approved = 0;
+    let rejected = 0;
 
-    const sales = data.sales || [];
+    applications.forEach(function(app) {
 
-    if (sales.length === 0) {
-      salesList.innerHTML =
-        "<p class='small'>No sales submitted yet.</p>";
-      return;
-    }
+      const status = String(app.status || "PENDING").toUpperCase();
 
-    let html = "";
+      if (status === "PENDING") pending++;
 
-    sales.forEach(function(sale) {
+      if (status === "APPROVED") approved++;
 
-      html += `
-        <div class="card">
-
-          <h3>${escapeHTML(sale.product_name)}</h3>
-
-          <p>Agent: ${escapeHTML(sale.pi_username)}</p>
-
-          <p>Quantity: ${Number(sale.quantity)} KG</p>
-
-          <p>Commission: ${formatRWF(sale.commission)}</p>
-
-          <p>
-            Status:
-            <strong>${escapeHTML(sale.status)}</strong>
-          </p>
-
-          ${
-            sale.status === "PENDING"
-            ? `
-              <button class="primary"
-                onclick="approveAgentSale('${sale.id}')">
-                ✅ APPROVE SALE
-              </button>
-
-              <button class="secondary"
-                onclick="rejectAgentSale('${sale.id}')">
-                ❌ REJECT SALE
-              </button>
-            `
-            : ""
-          }
-
-        </div>
-      `;
+      if (status === "REJECTED") rejected++;
 
     });
 
-    salesList.innerHTML = html;
+    document.getElementById("totalApplications").textContent =
+      applications.length;
+
+    document.getElementById("pendingApplications").textContent =
+      pending;
+
+    document.getElementById("approvedApplications").textContent =
+      approved;
+
+    document.getElementById("rejectedApplications").textContent =
+      rejected;
+
+    container.innerHTML = "";
+
+    if (applications.length === 0) {
+
+      container.innerHTML = "<p>No applications found.</p>";
+
+      return;
+
+    }
+
+    applications.forEach(function(app) {
+
+      const div = document.createElement("div");
+
+      div.className = "card";
+
+      div.innerHTML = `
+        <h3>${escapeHTML(app.name)}</h3>
+        <p>📱 ${escapeHTML(app.phone)}</p>
+        <p>📍 ${escapeHTML(app.location)}</p>
+        <p>Product: ${escapeHTML(app.product)}</p>
+        <p>Status: <strong>${escapeHTML(app.status)}</strong></p>
+        <p>ID: ${escapeHTML(app.id)}</p>
+
+        <button onclick="updateApplicationStatus('${escapeHTML(app.id)}','APPROVED')">
+          Approve
+        </button>
+
+        <button class="danger"
+          onclick="updateApplicationStatus('${escapeHTML(app.id)}','REJECTED')">
+          Reject
+        </button>
+      `;
+
+      container.appendChild(div);
+
+    });
 
   } catch (error) {
 
-    console.error("Business Sales Error:", error);
+    console.error(error);
 
-    salesList.innerHTML =
-      "<p class='small'>❌ " +
-      escapeHTML(error.message) +
-      "</p>";
+    container.innerHTML =
+      "<p>Unable to load applications. Check admin access.</p>";
 
   }
 
 }
 
 
-async function updateAgentSaleStatus(saleId, newStatus) {
+// =====================================
+// UPDATE APPLICATION STATUS
+// =====================================
 
-  if (!currentAccessToken) {
-    alert("Please login with Pi Network first.");
+async function updateApplicationStatus(id, status) {
+
+  if (!confirm("Are you sure you want to " + status + " this application?")) {
+
     return;
+
   }
-
-  const confirmed = confirm(
-    "Are you sure you want to " +
-    newStatus.toLowerCase() +
-    " this sale?"
-  );
-
-  if (!confirmed) return;
 
   try {
 
-    const response = await fetch(
-      `${BACKEND_URL}/api/admin/agents/sales/${encodeURIComponent(saleId)}/status`,
+    await apiRequest(
+      "/api/admin/agents/applications/" +
+      encodeURIComponent(id) +
+      "/status",
       {
         method: "PATCH",
-        headers: {
-          "Content-Type": "application/json",
-          "Authorization": `Bearer ${currentAccessToken}`
-        },
-        body: JSON.stringify({
-          status: newStatus
-        })
+        body: JSON.stringify({ status: status })
       }
     );
 
-    const data = await response.json();
+    alert("Application status updated.");
 
-    if (!response.ok) {
-      throw new Error(data.error || "Sale status update failed.");
+    await renderBusinessApplications();
+
+  } catch (error) {
+
+    alert("Update failed: " + error.message);
+
+  }
+
+}
+
+
+// =====================================
+// BUSINESS SALES
+// =====================================
+
+async function renderBusinessSales() {
+
+  const container =
+    document.getElementById("businessSales");
+
+  if (!container) return;
+
+  container.innerHTML = "Loading sales...";
+
+  try {
+
+    const result = await apiRequest(
+      "/api/admin/agents/sales"
+    );
+
+    const sales = result.sales || [];
+
+    container.innerHTML = "";
+
+    if (sales.length === 0) {
+
+      container.innerHTML = "<p>No agent sales found.</p>";
+
+      return;
+
     }
 
-    alert("✅ Sale successfully " + newStatus.toLowerCase() + "!");
+    sales.forEach(function(sale) {
+
+      const div = document.createElement("div");
+
+      div.className = "card";
+
+      div.innerHTML = `
+        <h3>${escapeHTML(sale.product_name)}</h3>
+        <p>Agent: @${escapeHTML(sale.pi_username)}</p>
+        <p>Quantity: ${escapeHTML(sale.quantity)} KG</p>
+        <p>Commission: ${formatRWF(sale.commission)}</p>
+        <p>Status: ${escapeHTML(sale.status)}</p>
+
+        <button onclick="updateSaleStatus('${escapeHTML(sale.id)}','VERIFIED')">
+          Verify
+        </button>
+
+        <button class="danger"
+          onclick="updateSaleStatus('${escapeHTML(sale.id)}','REJECTED')">
+          Reject
+        </button>
+      `;
+
+      container.appendChild(div);
+
+    });
+
+  } catch (error) {
+
+    console.error(error);
+
+    container.innerHTML =
+      "<p>Unable to load agent sales.</p>";
+
+  }
+
+}
+
+
+// =====================================
+// UPDATE AGENT SALE STATUS
+// =====================================
+
+async function updateSaleStatus(id, status) {
+
+  if (!confirm("Change sale status to " + status + "?")) {
+
+    return;
+
+  }
+
+  try {
+
+    await apiRequest(
+      "/api/admin/agents/sales/" +
+      encodeURIComponent(id) +
+      "/status",
+      {
+        method: "PATCH",
+        body: JSON.stringify({ status: status })
+      }
+    );
+
+    alert("Sale status updated.");
 
     await renderBusinessSales();
 
   } catch (error) {
 
-    console.error("Sale Status Error:", error);
-
-    alert("❌ " + error.message);
+    alert("Sale update failed: " + error.message);
 
   }
 
 }
 
 
-function approveAgentSale(saleId) {
-  updateAgentSaleStatus(saleId, "VERIFIED");
-}
-
-
-function rejectAgentSale(saleId) {
-  updateAgentSaleStatus(saleId, "REJECTED");
-}
-
-
-/* BUSINESS DASHBOARD */
-
-function showBusinessDashboard() {
-  showView("businessDashboardView");
-}
-/* CUSTOMER ORDERS - LOAD FROM NEON */
+// =====================================
+// BUSINESS CUSTOMER ORDERS
+// =====================================
 
 async function renderBusinessOrders() {
 
-  const ordersList = document.getElementById("businessOrdersList");
+  const container =
+    document.getElementById("businessOrders");
 
-  if (!ordersList) return;
+  if (!container) return;
 
-  if (!currentAccessToken) {
-    ordersList.innerHTML =
-      "<p class='small'>Please login with Pi Network first.</p>";
-    return;
-  }
-
-  ordersList.innerHTML =
-    "<p class='small'>Loading customer orders from Neon...</p>";
+  container.innerHTML = "Loading customer orders...";
 
   try {
 
-    const response = await fetch(
-      `${BACKEND_URL}/api/admin/orders`,
-      {
-        method: "GET",
-        headers: {
-          "Authorization": `Bearer ${currentAccessToken}`
-        }
-      }
-    );
+    const result = await apiRequest("/api/admin/orders");
 
-    const data = await response.json();
+    const orders = result.orders || [];
 
-    if (!response.ok) {
-      throw new Error(data.error || "Failed to load customer orders.");
-    }
-
-    const orders = data.orders || [];
+    container.innerHTML = "";
 
     if (orders.length === 0) {
-      ordersList.innerHTML =
-        "<p class='small'>No customer orders yet.</p>";
-      return;
-    }
 
-    let html = "";
+      container.innerHTML = "<p>No customer orders found.</p>";
+
+      return;
+
+    }
 
     orders.forEach(function(order) {
 
-      let itemsHTML = "";
+      const div = document.createElement("div");
 
-      const items = Array.isArray(order.items) ? order.items : [];
+      div.className = "card";
 
-      items.forEach(function(item) {
-        itemsHTML += `
-          <p class="small">
-            📦 ${escapeHTML(item.productName || item.product_name || "Product")}
-            × ${Number(item.quantity || 0)}
-          </p>
-        `;
-      });
-
-      const orderId = encodeURIComponent(order.id);
-
-      html += `
-        <div class="card">
-
-          <h3>🧾 ${escapeHTML(order.id)}</h3>
-
-          <p>
-            <strong>Customer:</strong>
-            ${escapeHTML(order.customer || "Not provided")}
-          </p>
-
-          <p>
-            📱 ${escapeHTML(order.phone || "Not provided")}
-          </p>
-
-          <p>
-            📍 ${escapeHTML(order.location || "Not provided")}
-          </p>
-
-          <p>
-            📝 <strong>Customer Notes:</strong>
-            ${escapeHTML(order.notes || "No additional notes")}
-          </p>
-
-          <hr>
-
-          <strong>Ordered Products:</strong>
-
-          ${itemsHTML || "<p class='small'>No product details.</p>"}
-
-          <hr>
-
-          <p>
-            <strong>Total:</strong>
-            <span class="price">${formatRWF(order.total)}</span>
-          </p>
-
-          <p>
-            <strong>Status:</strong>
-            ${escapeHTML(order.status || "")}
-          </p>
-
-          <p class="small">
-            Pi Username: ${escapeHTML(order.pi_username || "")}
-          </p>
-
-          <p class="small">
-            Date: ${escapeHTML(order.created_at || "")}
-          </p>
-
-          <hr>
-
-          <strong>Update Order Status:</strong>
-
-          <div class="button-group">
-
-            <button class="primary"
-              onclick="updateCustomerOrderStatus('${orderId}','CONFIRMED')">
-              ✅ Confirm
-            </button>
-
-            <button class="primary"
-              onclick="updateCustomerOrderStatus('${orderId}','PROCESSING')">
-              🔄 Processing
-            </button>
-
-            <button class="primary"
-              onclick="updateCustomerOrderStatus('${orderId}','COMPLETED')">
-              🟢 Complete
-            </button>
-
-            <button class="danger"
-              onclick="updateCustomerOrderStatus('${orderId}','REJECTED')">
-              ❌ Reject
-            </button>
-
-          </div>
-
-        </div>
+      div.innerHTML = `
+        <h3>${escapeHTML(order.id || order.order_id || "Order")}</h3>
+        <p>Customer: ${escapeHTML(order.customer_name || order.customerName || "")}</p>
+        <p>Phone: ${escapeHTML(order.customer_phone || order.customerPhone || "")}</p>
+        <p>Location: ${escapeHTML(order.customer_location || order.customerLocation || "")}</p>
+        <p>Status: ${escapeHTML(order.status || "PENDING")}</p>
       `;
+
+      container.appendChild(div);
 
     });
 
-    ordersList.innerHTML = html;
-
   } catch (error) {
 
-    console.error("Customer Orders Error:", error);
+    console.error(error);
 
-    ordersList.innerHTML =
-      "<p class='small'>❌ " +
-      escapeHTML(error.message) +
-      "</p>";
+    container.innerHTML =
+      "<p>Unable to load customer orders.</p>";
 
   }
 
 }
 
-/* UPDATE CUSTOMER ORDER STATUS */
 
-async function updateCustomerOrderStatus(orderId, status) {
+// =====================================
+// PRODUCT MANAGEMENT
+// =====================================
 
-  if (!currentAccessToken) {
+let adminProducts = [];
 
-    alert("Please login with Pi Network first.");
 
-    return;
-  }
+async function renderAdminProducts() {
 
-  const confirmed = confirm(
-    "Are you sure you want to change this order status to " +
-    status + "?"
-  );
+  const container =
+    document.getElementById("adminProductsList");
 
-  if (!confirmed) return;
+  if (!container) return;
 
-  try {
-
-    const response = await fetch(
-      `${BACKEND_URL}/api/admin/orders/${decodeURIComponent(orderId)}/status`,
-      {
-        method: "PATCH",
-        headers: {
-          "Content-Type": "application/json",
-          "Authorization": `Bearer ${currentAccessToken}`
-        },
-        body: JSON.stringify({
-          status: status
-        })
-      }
-    );
-
-    const data = await response.json();
-
-    if (!response.ok) {
-      throw new Error(data.error || "Failed to update order status.");
-    }
-
-    alert("✅ Order status updated to " + status);
-
-    await renderBusinessOrders();
-
-  } catch (error) {
-
-    console.error("Update Order Status Error:", error);
-
-    alert("❌ " + error.message);
-
-  }
-
-}
-
-        
-// BUSINESS DASHBOARD - LOAD APPLICATIONS FROM NEON
-async function renderBusinessDashboard() {
-
-  renderBusinessSales();
-
-  renderBusinessOrders();
-
-  const list = document.getElementById("businessApplicationsList");
-
-  if (!list) return;
-
-  if (!currentAccessToken) {
-    list.innerHTML =
-      "<p class='small'>Please login with Pi Network first.</p>";
-    return;
-  }
-
-  list.innerHTML =
-    "<p class='small'>Loading applications...</p>";
+  container.innerHTML = "<p>Loading products...</p>";
 
   try {
 
-    const response = await fetch(
-      `${BACKEND_URL}/api/admin/agents/applications`,
-      {
-        method: "GET",
-        headers: {
-          "Authorization": `Bearer ${currentAccessToken}`
-        }
-      }
-    );
+    const result = await apiRequest("/api/admin/products");
 
-    const data = await response.json();
+    adminProducts = result.products || [];
 
-    if (!response.ok) {
-      throw new Error(data.error || "Failed to load applications.");
-    }
+    container.innerHTML = "";
 
-    agentApplications = data.applications || [];
+    if (adminProducts.length === 0) {
 
-    const total = agentApplications.length;
-
-    const pending = agentApplications.filter(function(item) {
-      return item.status === "PENDING";
-    }).length;
-
-    const approved = agentApplications.filter(function(item) {
-      return item.status === "APPROVED";
-    }).length;
-
-    const rejected = agentApplications.filter(function(item) {
-      return item.status === "REJECTED";
-    }).length;
-
-    const totalElement = document.getElementById("totalApplications");
-    const pendingElement = document.getElementById("pendingApplications");
-    const approvedElement = document.getElementById("approvedApplications");
-    const rejectedElement = document.getElementById("rejectedApplications");
-
-    if (totalElement) totalElement.textContent = total;
-    if (pendingElement) pendingElement.textContent = pending;
-    if (approvedElement) approvedElement.textContent = approved;
-    if (rejectedElement) rejectedElement.textContent = rejected;
-
-    if (agentApplications.length === 0) {
-
-      list.innerHTML =
-        "<p class='small'>No agent applications yet.</p>";
+      container.innerHTML = "<p>No products found.</p>";
 
       return;
+
     }
 
-    let html = "";
+    adminProducts.forEach(function(product) {
 
-    agentApplications.forEach(function(application) {
+      const div = document.createElement("div");
 
-      html += `
-        <div class="card">
+      div.className = "card";
 
-          <h3>${escapeHTML(application.name)}</h3>
+      const title = document.createElement("h3");
+      title.textContent = product.name || "";
 
-          <p>📱 ${escapeHTML(application.phone)}</p>
+      const description = document.createElement("p");
+      description.textContent = product.description || "";
 
-          <p>📍 ${escapeHTML(application.location)}</p>
+      const price = document.createElement("p");
+      price.textContent =
+        "Price: " + formatRWF(product.price);
 
-          <p>
-            Status:
-            <strong>${escapeHTML(application.status)}</strong>
-          </p>
+      const status = document.createElement("p");
+      status.textContent =
+        "Status: " + (product.active ? "ACTIVE" : "INACTIVE");
 
-          <p class="small">
-            ID: ${escapeHTML(application.id)}
-          </p>
+      const editButton = document.createElement("button");
+      editButton.textContent = "Edit";
 
-          ${
-            application.status === "PENDING"
-            ? `
-              <button class="primary" onclick="approveAgent('${application.id}')">
-                ✅ Approve
-              </button>
+      editButton.addEventListener("click", function() {
+        editAdminProduct(product.id);
+      });
 
-              <button class="secondary" onclick="rejectAgent('${application.id}')">
-                ❌ Reject
-              </button>
-            `
-            : ""
-          }
+      const toggleButton = document.createElement("button");
+      toggleButton.className = "secondary";
 
-        </div>
-      `;
+      toggleButton.textContent =
+        product.active ? "Deactivate" : "Activate";
+
+      toggleButton.addEventListener("click", function() {
+        toggleAdminProduct(product.id, !product.active);
+      });
+
+      div.appendChild(title);
+      div.appendChild(description);
+      div.appendChild(price);
+      div.appendChild(status);
+      div.appendChild(editButton);
+      div.appendChild(toggleButton);
+
+      container.appendChild(div);
 
     });
 
-    list.innerHTML = html;
-
   } catch (error) {
 
-    console.error("Business Dashboard Error:", error);
+    console.error("Admin products error:", error);
 
-    list.innerHTML =
-      "<p class='small'>❌ " +
-      escapeHTML(error.message) +
-      "</p>";
+    container.innerHTML =
+      "<p>Unable to load products. Check admin access.</p>";
 
   }
 
 }
 
-/* APPROVE OR REJECT AGENT - SAVE TO NEON */
 
-async function updateAgentStatus(applicationId, newStatus) {
+// =====================================
+// ADD PRODUCT
+// =====================================
 
-  if (!currentAccessToken) {
-    alert("Please login with Pi Network first.");
+async function addAdminProduct() {
+
+  const name =
+    document.getElementById("newProductName").value.trim();
+
+  const description =
+    document.getElementById("newProductDescription").value.trim();
+
+  const price =
+    Number(document.getElementById("newProductPrice").value);
+
+  const image_url =
+    document.getElementById("newProductImage").value.trim();
+
+  const message =
+    document.getElementById("productManagementMessage");
+
+  if (!name || !Number.isFinite(price) || price <= 0) {
+
+    alert("Enter a product name and a valid price.");
+
     return;
+
   }
 
-  const confirmed = confirm(
-    "Are you sure you want to " +
-    newStatus.toLowerCase() +
-    " this Agent application?"
-  );
-
-  if (!confirmed) return;
+  message.textContent = "Saving product...";
 
   try {
 
-    const response = await fetch(
-      `${BACKEND_URL}/api/admin/agents/applications/${encodeURIComponent(applicationId)}/status`,
+    await apiRequest("/api/admin/products", {
+      method: "POST",
+      body: JSON.stringify({
+        name: name,
+        description: description,
+        price: price,
+        image_url: image_url
+      })
+    });
+
+    message.textContent = "Product saved successfully.";
+
+    document.getElementById("newProductName").value = "";
+    document.getElementById("newProductDescription").value = "";
+    document.getElementById("newProductPrice").value = "";
+    document.getElementById("newProductImage").value = "";
+
+    await renderAdminProducts();
+
+  } catch (error) {
+
+    console.error(error);
+
+    message.textContent = error.message;
+
+    alert("Could not save product: " + error.message);
+
+  }
+
+}
+
+
+// =====================================
+// EDIT PRODUCT
+// =====================================
+
+async function editAdminProduct(id) {
+
+  const product = adminProducts.find(function(item) {
+
+    return String(item.id) === String(id);
+
+  });
+
+  if (!product) {
+
+    alert("Product not found.");
+
+    return;
+
+  }
+
+  const name = prompt("Product name:", product.name);
+
+  if (name === null) return;
+
+  const description = prompt(
+    "Product description:",
+    product.description || ""
+  );
+
+  if (description === null) return;
+
+  const price = prompt(
+    "Product price:",
+    product.price
+  );
+
+  if (price === null) return;
+
+  const image_url = prompt(
+    "Product image URL:",
+    product.image_url || ""
+  );
+
+  if (image_url === null) return;
+
+  const numericPrice = Number(price);
+
+  if (!name.trim() || !Number.isFinite(numericPrice) || numericPrice <= 0) {
+
+    alert("Please enter a valid name and price.");
+
+    return;
+
+  }
+
+  try {
+
+    await apiRequest(
+      "/api/admin/products/" + encodeURIComponent(id),
       {
         method: "PATCH",
-
-        headers: {
-          "Content-Type": "application/json",
-          "Authorization": `Bearer ${currentAccessToken}`
-        },
-
         body: JSON.stringify({
-          status: newStatus
+          name: name.trim(),
+          description: description.trim(),
+          price: numericPrice,
+          image_url: image_url.trim()
         })
       }
     );
 
-    const data = await response.json();
+    alert("Product updated successfully.");
 
-    if (!response.ok) {
-      throw new Error(data.error || "Status update failed.");
-    }
-
-    alert(
-      "✅ Application successfully " +
-      newStatus.toLowerCase() +
-      "!"
-    );
-
-    await renderBusinessDashboard();
+    await renderAdminProducts();
 
   } catch (error) {
 
-    console.error("Agent Status Error:", error);
-
-    alert("❌ " + error.message);
+    alert("Product update failed: " + error.message);
 
   }
 
 }
 
 
-function approveAgent(applicationId) {
-  updateAgentStatus(applicationId, "APPROVED");
+// =====================================
+// ACTIVATE / DEACTIVATE PRODUCT
+// =====================================
+
+async function toggleAdminProduct(id, active) {
+
+  const action = active ? "activate" : "deactivate";
+
+  if (!confirm("Are you sure you want to " + action + " this product?")) {
+
+    return;
+
+  }
+
+  try {
+
+    await apiRequest(
+      "/api/admin/products/" +
+      encodeURIComponent(id) +
+      "/status",
+      {
+        method: "PATCH",
+        body: JSON.stringify({
+          active: active
+        })
+      }
+    );
+
+    alert("Product status updated.");
+
+    await renderAdminProducts();
+
+  } catch (error) {
+
+    alert("Status update failed: " + error.message);
+
+  }
+
 }
+// =====================================
+// RENDER MARKETPLACE PRODUCTS
+// =====================================
 
+function renderMarketplaceProducts(products) {
 
-function rejectAgent(applicationId) {
-  updateAgentStatus(applicationId, "REJECTED");
+  const container =
+    document.getElementById("marketplaceProducts");
+
+  if (!container) return;
+
+  container.innerHTML = "";
+
+  if (!products || products.length === 0) {
+
+    container.innerHTML = "<p>No products available.</p>";
+
+    return;
+
+  }
+
+  products.forEach(function(product) {
+
+    const card = document.createElement("div");
+
+    card.className = "product-card";
+
+    const icon = document.createElement("div");
+
+    icon.className = "product-icon";
+
+    if (product.image_url) {
+
+      try {
+
+        const imageURL = new URL(product.image_url);
+
+        if (imageURL.protocol === "https:") {
+
+          const image = document.createElement("img");
+
+          image.src = imageURL.href;
+          image.alt = product.name;
+
+          image.style.width = "100%";
+          image.style.height = "120px";
+          image.style.objectFit = "contain";
+
+          icon.appendChild(image);
+
+        } else {
+
+          icon.textContent = product.icon || "📦";
+
+        }
+
+      } catch (error) {
+
+        icon.textContent = product.icon || "📦";
+
+      }
+
+    } else {
+
+      icon.textContent = product.icon || "📦";
+
+    }
+
+    const title = document.createElement("h3");
+
+    title.textContent = product.name;
+
+    const price = document.createElement("p");
+
+    price.className = "price";
+    price.textContent = formatRWF(product.price);
+
+    const button = document.createElement("button");
+
+    button.textContent = "View Product";
+
+    button.addEventListener("click", function() {
+
+      showProduct(product.id);
+
+    });
+
+    card.appendChild(icon);
+    card.appendChild(title);
+    card.appendChild(price);
+    card.appendChild(button);
+
+    container.appendChild(card);
+
+  });
+
 }
+// =====================================
+// LOAD ACTIVE MARKETPLACE PRODUCTS
+// =====================================
 
+async function loadProductsFromNeon() {
 
+  const container = document.getElementById("marketplaceProducts");
 
-/* NOTIFICATIONS */
+  if (!container) return;
 
-function showNotifications() {
-  showView("notificationsView");
+  container.innerHTML = "<p>Loading products...</p>";
+
+  try {
+
+    const result = await apiRequest("/api/products");
+
+    const databaseProducts = result.products || [];
+
+    // Start with existing default products
+    const combinedProducts = Object.values(PRODUCTS);
+
+    // Add or update products from Neon
+    databaseProducts.forEach(function(item) {
+
+      const product = {
+
+        id: String(item.id),
+
+        name: item.name || "Unnamed Product",
+
+        description: item.description || "",
+
+        price: Number(item.price || 0),
+
+        image_url: item.image_url || "",
+
+        icon: "📦"
+
+      };
+
+      // Register product for Product Details and Cart
+      PRODUCTS[String(product.id)] = product;
+
+      // Check whether this product already exists
+      const existingIndex = combinedProducts.findIndex(function(existing) {
+
+        return String(existing.name).trim().toLowerCase() ===
+               String(product.name).trim().toLowerCase();
+
+      });
+
+      if (existingIndex >= 0) {
+
+        // Replace default product with Neon product
+        combinedProducts[existingIndex] = product;
+
+      } else {
+
+        // Add new Neon product
+        combinedProducts.push(product);
+
+      }
+
+    });
+
+    console.log("Marketplace products loaded:", combinedProducts);
+
+    renderMarketplaceProducts(combinedProducts);
+
+  } catch (error) {
+
+    console.error("Marketplace products error:", error);
+
+    // Show default products if Neon cannot be reached
+    renderMarketplaceProducts(Object.values(PRODUCTS));
+
+  }
+
 }
-
-
-/* ADMIN */
-
-function showAdmin() {
-  showView("adminView");
-}
-
-
-/* COMING SOON */
-
-function comingSoon(name) {
-
-  alert(
-    "🧪 " +
-    name +
-    "\n\nThis feature is planned for a future AMANA HUB version."
-  );
-
-}
-
-
-/* INITIAL LOAD */
+// =====================================
+// INITIALIZE AMANA HUB
+// =====================================
 
 document.addEventListener("DOMContentLoaded", function() {
 
-  showView("loginView");
+  saveData();
 
-  console.log("AMANA HUB TEST MODE loaded successfully.");
+  renderCart();
+
+  loadProductsFromNeon();
+
+  console.log("AMANA HUB initialized.");
 
 });
 
 </script>
+
+
+<footer>
+  🧪 TEST / DEMO VERSION<br>
+  Built for Pi Network ecosystem testing.
+</footer>
+
 </div>
+
 </body>
 </html>
