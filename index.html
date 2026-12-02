@@ -1585,15 +1585,37 @@ async function loadMyOrders() {
 
     orders.forEach(function(order) {
 
+      const orderId = order.id || order.order_id || "Order";
+
       const div = document.createElement("div");
 
       div.className = "card";
 
+      div.style.cursor = "pointer";
+
       div.innerHTML = `
-        <h3>📦 ${escapeHTML(order.id || order.order_id || "Order")}</h3>
-        <p>Status: ${escapeHTML(order.status || "PENDING")}</p>
-        <p>Total: ${formatRWF(order.total || order.total_amount || 0)}</p>
+        <h3>📦 ${escapeHTML(orderId)}</h3>
+
+        <p>
+          Status:
+          <strong>${escapeHTML(order.status || "PENDING")}</strong>
+        </p>
+
+        <p>
+          Total:
+          <strong>${formatRWF(order.total || order.total_amount || 0)}</strong>
+        </p>
+
+        <button type="button">
+          View Order Details →
+        </button>
       `;
+
+      div.addEventListener("click", function() {
+
+        openOrderDetails(order);
+
+      });
 
       container.appendChild(div);
 
@@ -1601,12 +1623,121 @@ async function loadMyOrders() {
 
   } catch (error) {
 
-    console.error(error);
+    console.error("Load orders error:", error);
 
     container.innerHTML =
       "<p>Unable to load orders. Please try again.</p>";
 
   }
+
+}
+
+
+// =====================================
+// OPEN CUSTOMER ORDER DETAILS
+// =====================================
+
+function openOrderDetails(order) {
+
+  const container =
+    document.getElementById("orderDetailsContent");
+
+  if (!container || !order) {
+
+    alert("Order details could not be opened.");
+
+    return;
+
+  }
+
+  let items = [];
+
+  try {
+
+    items = Array.isArray(order.items)
+      ? order.items
+      : JSON.parse(order.items || "[]");
+
+  } catch (error) {
+
+    items = [];
+
+  }
+
+  let productsHTML = "";
+
+  items.forEach(function(item) {
+
+    const name = escapeHTML(
+      item.productName || item.name || "Product"
+    );
+
+    const quantity = Number(item.quantity || 0);
+
+    const price = Number(item.price || 0);
+
+    const subtotal = Number(
+      item.total || price * quantity
+    );
+
+    productsHTML += `
+      <div class="card">
+
+        <h3>📦 ${name}</h3>
+
+        <p>Quantity: ${quantity}</p>
+
+        <p>Unit Price: ${formatRWF(price)}</p>
+
+        <p>
+          Subtotal:
+          <strong>${formatRWF(subtotal)}</strong>
+        </p>
+
+      </div>
+    `;
+
+  });
+
+  container.innerHTML = `
+
+    <h3>📦 Order Information</h3>
+
+    <p>
+      Order ID:
+      <strong>${escapeHTML(order.id || order.order_id || "")}</strong>
+    </p>
+
+    <p>
+      Status:
+      <strong>${escapeHTML(order.status || "PENDING")}</strong>
+    </p>
+
+    <hr>
+
+    <h3>👤 Customer Information</h3>
+
+    <p>Name: ${escapeHTML(order.customer || "")}</p>
+
+    <p>Phone: ${escapeHTML(order.phone || "")}</p>
+
+    <p>Location: ${escapeHTML(order.location || "")}</p>
+
+    <p>Notes: ${escapeHTML(order.notes || "None")}</p>
+
+    <hr>
+
+    <h3>🛒 Ordered Products</h3>
+
+    ${productsHTML || "<p>No products listed.</p>"}
+
+    <hr>
+
+    <h2>Total: ${formatRWF(order.total || order.total_amount || 0)}</h2>
+
+  `;
+
+  showView("orderDetailsView");
 
 }
 
