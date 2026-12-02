@@ -421,13 +421,12 @@ hr{
       Learn More
     </button>
 
-    <button onclick="showView('agentApplicationView')">
+    <button onclick="openAgentApplication()">
       Apply as Agent
     </button>
   </div>
 
 </section>
-
 
 <!-- AGENT DETAILS VIEW -->
 <section id="agentDetailsView" class="view">
@@ -448,13 +447,12 @@ hr{
       <li>Track your sales and commissions.</li>
     </ul>
 
-    <button onclick="showView('agentApplicationView')">
+    <button onclick="openAgentApplication()">
       Apply Now
     </button>
   </div>
 
 </section>
-
 
 <!-- AGENT APPLICATION VIEW -->
 <section id="agentApplicationView" class="view">
@@ -905,7 +903,87 @@ async function apiRequest(path, options = {}) {
   return data;
 
 }
+// =====================================
+// CHECK AGENT APPLICATION STATUS
+// =====================================
 
+async function openAgentApplication() {
+
+  if (!currentAccessToken || !currentUser) {
+
+    alert("Please login with Pi Network first.");
+
+    showView("loginView");
+
+    return;
+
+  }
+
+  try {
+
+    const result = await apiRequest(
+      "/api/agents/application/me"
+    );
+
+    const application = result.application;
+
+    // NO ACTIVE APPLICATION: ALLOW APPLYING
+    if (!application) {
+
+      showView("agentApplicationView");
+
+      return;
+
+    }
+
+    const status = String(
+      application.status || ""
+    ).toUpperCase();
+
+    // APPROVED: OPEN AGENT DASHBOARD
+    if (status === "APPROVED") {
+
+      alert(
+        "Congratulations! Your Agent Application is APPROVED."
+      );
+
+      showView("agentDashboardView");
+
+      return;
+
+    }
+
+    // PENDING: WAIT FOR REVIEW
+    if (status === "PENDING") {
+
+      alert(
+        "Your Agent Application is still PENDING. Please wait for review."
+      );
+
+      return;
+
+    }
+
+    // OTHER STATUS
+    alert(
+      "Your application status is " + status + ". Please contact AMANA HUB."
+    );
+
+  } catch (error) {
+
+    console.error(
+      "Agent application status error:",
+      error
+    );
+
+    alert(
+      "Unable to check your application status. Please try again. " +
+      error.message
+    );
+
+  }
+
+}
 
 // =====================================
 // VIEW NAVIGATION
