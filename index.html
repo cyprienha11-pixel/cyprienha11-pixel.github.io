@@ -645,13 +645,24 @@ hr{
     </div>
   </div>
 
-  <div class="card">
+<div class="card">
     <h3>📦 Customer Orders</h3>
+
+    <label for="businessOrderSearch">
+      🔍 Search Orders
+    </label>
+
+    <input
+      type="text"
+      id="businessOrderSearch"
+      placeholder="Search by Order ID or Customer Name..."
+      oninput="filterBusinessOrders()"
+    >
 
     <div id="businessOrders">
       Loading customer orders...
     </div>
-  </div>
+</div>
 
 </section>
 
@@ -2310,7 +2321,7 @@ async function updateSaleStatus(id, status) {
   }
 
 }
-// =====================================
+  // =====================================
 // BUSINESS CUSTOMER ORDERS
 // =====================================
 
@@ -2345,6 +2356,10 @@ async function renderBusinessOrders() {
 
       div.className = "card";
 
+      div.dataset.orderId = String(order.id || "").toLowerCase();
+
+      div.dataset.customerName = String(order.customer || "").toLowerCase();
+
       let items = [];
 
       try {
@@ -2356,7 +2371,6 @@ async function renderBusinessOrders() {
       } catch (error) {
 
         items = [];
-
       }
 
       const productsHTML = items.map(function(item) {
@@ -2440,6 +2454,8 @@ async function renderBusinessOrders() {
 
     });
 
+    filterBusinessOrders();
+
   } catch (error) {
 
     console.error("Business orders error:", error);
@@ -2450,6 +2466,76 @@ async function renderBusinessOrders() {
   }
 
 }
+
+
+// =====================================
+// SEARCH CUSTOMER ORDERS
+// =====================================
+
+function filterBusinessOrders() {
+
+  const searchInput =
+    document.getElementById("businessOrderSearch");
+
+  const container =
+    document.getElementById("businessOrders");
+
+  if (!searchInput || !container) return;
+
+  const searchText =
+    searchInput.value.trim().toLowerCase();
+
+  const orderCards =
+    container.querySelectorAll(".card");
+
+  let visibleCount = 0;
+
+  orderCards.forEach(function(card) {
+
+    const orderId =
+      (card.dataset.orderId || "").toLowerCase();
+
+    const customerName =
+      (card.dataset.customerName || "").toLowerCase();
+
+    const matches =
+      orderId.includes(searchText) ||
+      customerName.includes(searchText);
+
+    card.style.display =
+      matches ? "" : "none";
+
+    if (matches) {
+      visibleCount++;
+    }
+
+  });
+
+  let message =
+    document.getElementById("orderSearchMessage");
+
+  if (!message) {
+
+    message = document.createElement("p");
+
+    message.id = "orderSearchMessage";
+
+    container.appendChild(message);
+
+  }
+
+  if (searchText && visibleCount === 0) {
+
+    message.textContent = "No matching orders found.";
+
+  } else {
+
+    message.textContent = "";
+
+  }
+
+}
+
 
 
 // =====================================
