@@ -2550,7 +2550,8 @@ function renderMarketplaceProducts(products) {
 
 async function loadProductsFromNeon() {
 
-  const container = document.getElementById("marketplaceProducts");
+  const container =
+    document.getElementById("marketplaceProducts");
 
   if (!container) return;
 
@@ -2562,8 +2563,19 @@ async function loadProductsFromNeon() {
 
     const databaseProducts = result.products || [];
 
-    // Start with existing default products
-    const combinedProducts = Object.values(PRODUCTS);
+    // Use a Map to prevent duplicate products
+    const productsMap = new Map();
+
+    // Add default products first
+    Object.values(PRODUCTS).forEach(function(product) {
+
+      const key = String(product.name)
+        .trim()
+        .toLowerCase();
+
+      productsMap.set(key, product);
+
+    });
 
     // Add or update products from Neon
     databaseProducts.forEach(function(item) {
@@ -2584,41 +2596,51 @@ async function loadProductsFromNeon() {
 
       };
 
-      // Register product for Product Details and Cart
+      const key = String(product.name)
+        .trim()
+        .toLowerCase();
+
+      // Neon product replaces default product
+      productsMap.set(key, product);
+
+      // Register product for Details and Cart
       PRODUCTS[String(product.id)] = product;
-
-      // Check whether this product already exists
-      const existingIndex = combinedProducts.findIndex(function(existing) {
-
-        return String(existing.name).trim().toLowerCase() ===
-               String(product.name).trim().toLowerCase();
-
-      });
-
-      if (existingIndex >= 0) {
-
-        // Replace default product with Neon product
-        combinedProducts[existingIndex] = product;
-
-      } else {
-
-        // Add new Neon product
-        combinedProducts.push(product);
-
-      }
 
     });
 
-    console.log("Marketplace products loaded:", combinedProducts);
+    const finalProducts =
+      Array.from(productsMap.values());
 
-    renderMarketplaceProducts(combinedProducts);
+    console.log(
+      "Marketplace products loaded:",
+      finalProducts
+    );
+
+    renderMarketplaceProducts(finalProducts);
 
   } catch (error) {
 
-    console.error("Marketplace products error:", error);
+    console.error(
+      "Marketplace products error:",
+      error
+    );
 
-    // Show default products if Neon cannot be reached
-    renderMarketplaceProducts(Object.values(PRODUCTS));
+    // Remove duplicates from default products too
+    const defaultMap = new Map();
+
+    Object.values(PRODUCTS).forEach(function(product) {
+
+      const key = String(product.name)
+        .trim()
+        .toLowerCase();
+
+      defaultMap.set(key, product);
+
+    });
+
+    renderMarketplaceProducts(
+      Array.from(defaultMap.values())
+    );
 
   }
 
