@@ -457,24 +457,41 @@ hr{
 <!-- AGENT APPLICATION VIEW -->
 <section id="agentApplicationView" class="view">
 
-  <button class="back-button" onclick="showView('agentOpportunityView')">
+  <button class="back-button"
+    onclick="showView('agentOpportunityView')">
     ← Back
   </button>
 
   <div class="card">
+
     <h2>📝 Agent Application</h2>
 
-    <label for="agentName">Full Name</label>
-    <input id="agentName" type="text" placeholder="Enter your full name">
+    <label for="agentName">Full Name *</label>
+    <input
+      id="agentName"
+      type="text"
+      placeholder="Enter your full name"
+      required
+    >
 
-    <label for="agentPhone">Phone Number</label>
-    <input id="agentPhone" type="tel" placeholder="Enter phone number">
+    <label for="agentPhone">Phone Number *</label>
+    <input
+      id="agentPhone"
+      type="tel"
+      placeholder="Enter phone number"
+      required
+    >
 
-    <label for="agentLocation">Location</label>
-    <input id="agentLocation" type="text" placeholder="Enter your location">
+    <label for="agentLocation">Location *</label>
+    <input
+      id="agentLocation"
+      type="text"
+      placeholder="Enter your location"
+      required
+    >
 
-    <label for="agentProduct">Product Interested In</label>
-    <select id="agentProduct">
+    <label for="agentProduct">Product Interested In *</label>
+    <select id="agentProduct" required>
       <option value="">Select Product</option>
       <option value="MONTI 7 in 1">MONTI 7 in 1</option>
       <option value="Composite Flour">Composite Flour</option>
@@ -488,15 +505,86 @@ hr{
       placeholder="Describe your sales experience"
     ></textarea>
 
-    <button onclick="submitAgentApplication()">
-      Submit Application
+    <hr>
+
+    <h3>🪪 Identity Documents</h3>
+
+    <label for="agentIdFront">
+      National ID – Front Photo *
+    </label>
+    <input
+      id="agentIdFront"
+      type="file"
+      accept="image/jpeg,image/png"
+      required
+    >
+
+    <label for="agentIdBack">
+      National ID – Back Photo *
+    </label>
+    <input
+      id="agentIdBack"
+      type="file"
+      accept="image/jpeg,image/png"
+      required
+    >
+
+    <label for="agentProfilePhoto">
+      Agent Profile Photo *
+    </label>
+    <input
+      id="agentProfilePhoto"
+      type="file"
+      accept="image/jpeg,image/png"
+      required
+    >
+
+    <label for="agentExperienceDocuments">
+      Experience Documents (Optional – Maximum 3)
+    </label>
+
+    <input
+      id="agentExperienceDocuments"
+      type="file"
+      accept="image/jpeg,image/png,application/pdf"
+      multiple
+    >
+
+    <hr>
+
+    <h3>🔒 Document Privacy and Consent</h3>
+
+    <p>
+      Your documents will be stored in private storage and may
+      only be reviewed by authorized AMANA HUB administrators
+      for Agent Application verification.
+    </p>
+
+    <label>
+      <input
+        id="agentDocumentConsent"
+        type="checkbox"
+        style="width:auto"
+        required
+      >
+      I agree to the secure storage and review of my documents.
+    </label>
+
+    <p
+      id="agentApplicationMessage"
+      style="font-weight:bold"
+    ></p>
+
+    <button
+      type="button"
+      onclick="submitAgentApplication()"
+    >
+      Submit Agent Application
     </button>
 
-    <p id="agentApplicationMessage"></p>
   </div>
 
 </section>
-
 
 <!-- AGENT SUCCESS VIEW -->
 <section id="agentSuccessView" class="view">
@@ -1750,33 +1838,37 @@ function openOrderDetails(order) {
 
   showView("orderDetailsView");
 
-}
+  }
 
-
-// =====================================
+  // =====================================
 // SUBMIT AGENT APPLICATION
-// WITH DUPLICATE PROTECTION
+// WITH PRIVATE DOCUMENT UPLOAD
 // =====================================
 
 async function submitAgentApplication() {
 
-  const name =
-    document.getElementById("agentName").value.trim();
+  const name = document.getElementById("agentName").value.trim();
+  const phone = document.getElementById("agentPhone").value.trim();
+  const location = document.getElementById("agentLocation").value.trim();
+  const product = document.getElementById("agentProduct").value;
+  const experience = document.getElementById("agentExperience").value.trim();
 
-  const phone =
-    document.getElementById("agentPhone").value.trim();
+  const idFront = document.getElementById("agentIdFront").files[0];
+  const idBack = document.getElementById("agentIdBack").files[0];
+  const profilePhoto = document.getElementById("agentProfilePhoto").files[0];
 
-  const location =
-    document.getElementById("agentLocation").value.trim();
+  const experienceDocuments =
+    document.getElementById("agentExperienceDocuments").files;
 
-  const product =
-    document.getElementById("agentProduct").value;
-
-  const experience =
-    document.getElementById("agentExperience").value.trim();
+  const consent =
+    document.getElementById("agentDocumentConsent").checked;
 
   const message =
     document.getElementById("agentApplicationMessage");
+
+  const submitButton = document.querySelector(
+    '#agentApplicationView button[onclick="submitAgentApplication()"]'
+  );
 
   if (!currentAccessToken || !currentUser) {
     alert("Please login with Pi Network first.");
@@ -1788,95 +1880,156 @@ async function submitAgentApplication() {
     return;
   }
 
-  message.textContent = "Submitting application...";
+  if (!idFront || !idBack || !profilePhoto) {
+    alert("Please upload ID front, ID back and profile photo.");
+    return;
+  }
+
+  if (!consent) {
+    alert("Please consent to document storage and review.");
+    return;
+  }
+
+  if (experienceDocuments.length > 3) {
+    alert("You can upload a maximum of 3 experience documents.");
+    return;
+  }
+
+  const imageTypes = ["image/jpeg", "image/png"];
+
+  const requiredImages = [idFront, idBack, profilePhoto];
+
+  for (const file of requiredImages) {
+
+    if (!imageTypes.includes(file.type)) {
+      alert(file.name + " must be a JPG or PNG image.");
+      return;
+    }
+
+    if (file.size > 10 * 1024 * 1024) {
+      alert(file.name + " is larger than 10 MB.");
+      return;
+    }
+
+  }
+
+  for (const file of experienceDocuments) {
+
+    if (
+      !imageTypes.includes(file.type) &&
+      file.type !== "application/pdf"
+    ) {
+      alert("Experience documents must be JPG, PNG or PDF.");
+      return;
+    }
+
+    if (file.size > 10 * 1024 * 1024) {
+      alert(file.name + " is larger than 10 MB.");
+      return;
+    }
+
+  }
+
+  const formData = new FormData();
+
+  formData.append("name", name);
+  formData.append("phone", phone);
+  formData.append("location", location);
+  formData.append("product", product);
+  formData.append("experience", experience);
+  formData.append("documentConsent", "true");
+
+  formData.append("idFront", idFront);
+  formData.append("idBack", idBack);
+  formData.append("profilePhoto", profilePhoto);
+
+  // IMPORTANT: Backend expects experienceDocuments (plural)
+  for (const file of experienceDocuments) {
+    formData.append("experienceDocuments", file);
+  }
+
+  if (message) {
+    message.textContent = "Uploading application and documents...";
+  }
+
+  if (submitButton) {
+    submitButton.disabled = true;
+  }
 
   try {
 
     const response = await fetch(
-      BACKEND_URL + "/api/agents/applications",
+      BACKEND_URL + "/api/agents/applications/with-documents",
       {
         method: "POST",
         headers: {
-          ...authHeaders(),
-          "Content-Type": "application/json"
+          Authorization: "Bearer " + currentAccessToken
         },
-        body: JSON.stringify({
-          name,
-          phone,
-          location,
-          product,
-          experience
-        })
+        body: formData
       }
     );
 
     const result = await response.json().catch(() => ({}));
 
-    // DUPLICATE APPLICATION PROTECTION
     if (response.status === 409) {
 
-      const status = result.application?.status;
+      const duplicateMessage =
+        result.message || "You already have an active application.";
 
-      if (status === "APPROVED") {
-
-        message.textContent =
-          "Your application is already APPROVED. You are already an AMANA HUB Agent.";
-
-        alert(
-          "Congratulations! Your Agent Application is already APPROVED."
-        );
-
-      } else if (status === "PENDING") {
-
-        message.textContent =
-          "Your application is already submitted. Please wait for review.";
-
-        alert(
-          "Your application is PENDING. Please wait for review."
-        );
-
-      } else {
-
-        message.textContent =
-          result.message || "You already have an active application.";
-
-        alert(message.textContent);
-
+      if (message) {
+        message.textContent = duplicateMessage;
       }
 
+      alert(duplicateMessage);
       return;
     }
 
     if (!response.ok) {
-
       throw new Error(
-        result.error || result.message || "Application failed."
+        result.error ||
+        result.message ||
+        "Application failed."
       );
+    }
+
+    const application = result.application || {};
+
+    if (application.id) {
+
+      agentApplications.unshift({
+        id: application.id,
+        status: application.status || "PENDING"
+      });
+
+      saveData();
 
     }
 
-    const application = result.application || result;
-
-    agentApplications.unshift(application);
-
-    saveData();
-
     document.getElementById("agentSuccessMessage").textContent =
-      "Your application has been received. Please wait for review.";
+      "Your application and documents have been received. Please wait for review.";
 
     showView("agentSuccessView");
 
   } catch (error) {
 
-    console.error(error);
+    console.error("Agent application error:", error);
 
-    message.textContent = error.message;
+    if (message) {
+      message.textContent = error.message;
+    }
 
     alert("Application failed: " + error.message);
+
+  } finally {
+
+    if (submitButton) {
+      submitButton.disabled = false;
+    }
 
   }
 
 }
+ 
 // =====================================
 // LOAD AGENT DASHBOARD
 // =====================================
@@ -2110,9 +2263,7 @@ async function renderBusinessApplications() {
       const status = String(app.status || "PENDING").toUpperCase();
 
       if (status === "PENDING") pending++;
-
       if (status === "APPROVED") approved++;
-
       if (status === "REJECTED") rejected++;
 
     });
@@ -2132,17 +2283,13 @@ async function renderBusinessApplications() {
     container.innerHTML = "";
 
     if (applications.length === 0) {
-
       container.innerHTML = "<p>No applications found.</p>";
-
       return;
-
     }
 
     applications.forEach(function(app) {
 
       const div = document.createElement("div");
-
       div.className = "card";
 
       div.innerHTML = `
@@ -2163,6 +2310,25 @@ async function renderBusinessApplications() {
         </button>
       `;
 
+      const documentsButton = document.createElement("button");
+      documentsButton.type = "button";
+      documentsButton.textContent = "📄 View Documents";
+
+      const documentsContainer = document.createElement("div");
+      documentsContainer.style.display = "none";
+      documentsContainer.style.marginTop = "12px";
+
+      documentsButton.addEventListener("click", function() {
+        viewApplicationDocuments(
+          app.id,
+          documentsContainer,
+          documentsButton
+        );
+      });
+
+      div.appendChild(documentsButton);
+      div.appendChild(documentsContainer);
+
       container.appendChild(div);
 
     });
@@ -2177,8 +2343,122 @@ async function renderBusinessApplications() {
   }
 
 }
+// =====================================
+// VIEW AGENT APPLICATION DOCUMENTS
+// =====================================
 
+async function viewApplicationDocuments(
+  applicationId,
+  container,
+  button
+) {
 
+  container.style.display = "block";
+  container.innerHTML = "<p>Loading documents...</p>";
+
+  button.disabled = true;
+  button.textContent = "⏳ Loading...";
+
+  try {
+
+    const result = await apiRequest(
+      "/api/admin/agents/applications/" +
+      encodeURIComponent(applicationId) +
+      "/documents"
+    );
+
+    const documents = result.documents || [];
+
+    container.innerHTML = "";
+
+    if (documents.length === 0) {
+
+      container.textContent =
+        "No documents found for this application.";
+
+      return;
+    }
+
+    const documentLabels = {
+      id_front: "National ID – Front",
+      id_back: "National ID – Back",
+      profile_photo: "Agent Profile Photo",
+      experience_document: "Experience Document"
+    };
+
+    documents.forEach(function(doc) {
+
+      const item = document.createElement("div");
+
+      item.style.padding = "10px";
+      item.style.marginBottom = "10px";
+      item.style.border = "1px solid #ddd";
+      item.style.borderRadius = "8px";
+
+      const title = document.createElement("p");
+
+      title.textContent =
+        documentLabels[
+          doc.document_type || doc.documentType
+        ] || "Application Document";
+
+      title.style.fontWeight = "bold";
+
+      const fileName = document.createElement("p");
+
+      fileName.textContent =
+  doc.originalName ||
+  doc.original_name ||
+  doc.fileName ||
+  "Uploaded file";
+
+      const link = document.createElement("a");
+
+      try {
+
+        const safeUrl = new URL(doc.signedUrl);
+
+        if (safeUrl.protocol !== "https:") {
+          throw new Error("Invalid document URL");
+        }
+
+        link.href = safeUrl.href;
+        link.target = "_blank";
+        link.rel = "noopener noreferrer";
+        link.textContent = "📄 Open Document";
+
+      } catch (error) {
+
+        link.textContent = "Document link unavailable";
+        link.removeAttribute("href");
+
+      }
+
+      item.appendChild(title);
+      item.appendChild(fileName);
+      item.appendChild(link);
+
+      container.appendChild(item);
+
+    });
+
+  } catch (error) {
+
+    console.error("Document loading error:", error);
+
+    container.textContent =
+      "Unable to load documents. Check admin access.";
+
+  } finally {
+
+    button.disabled = false;
+    button.textContent = "📄 View Documents";
+
+  }
+
+}
+
+    
 // =====================================
 // UPDATE APPLICATION STATUS
 // =====================================
