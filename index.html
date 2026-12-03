@@ -616,8 +616,12 @@ hr{
     <div class="status warning">TEST MODE</div>
 
     <p id="agentProfileInfo">
-      Loading agent profile...
-    </p>
+  Loading agent profile...
+</p>
+
+<button type="button" onclick="openAgentDocumentUpload()">
+  📄 Upload Missing Documents
+</button>
 
     <hr>
 
@@ -677,6 +681,95 @@ hr{
     </div>
   </div>
 
+</section>
+
+  <!-- AGENT DOCUMENT UPLOAD VIEW -->
+<section id="agentDocumentUploadView" class="view">
+
+  <button class="back-button" onclick="showView('agentDashboardView')">
+    ← Back to Agent Dashboard
+  </button>
+
+  <div class="card">
+
+    <h2>📄 Upload Missing Agent Documents</h2>
+
+    <p>Upload your identity documents to complete your existing Agent Application.</p>
+
+    <p>Your approved application will remain APPROVED.</p>
+
+    <hr>
+
+    <label for="existingAgentIdFront">
+      National ID – Front Photo *
+    </label>
+    <input
+      id="existingAgentIdFront"
+      type="file"
+      accept="image/jpeg,image/png"
+      required
+    >
+
+    <label for="existingAgentIdBack">
+      National ID – Back Photo *
+    </label>
+    <input
+      id="existingAgentIdBack"
+      type="file"
+      accept="image/jpeg,image/png"
+      required
+    >
+
+    <label for="existingAgentProfilePhoto">
+      Agent Profile Photo *
+    </label>
+    <input
+      id="existingAgentProfilePhoto"
+      type="file"
+      accept="image/jpeg,image/png"
+      required
+    >
+
+    <label for="existingAgentExperienceDocuments">
+      Experience Documents (Optional – Maximum 3)
+    </label>
+    <input
+      id="existingAgentExperienceDocuments"
+      type="file"
+      accept="image/jpeg,image/png,application/pdf"
+      multiple
+    >
+
+    <hr>
+
+    <h3>🔒 Document Privacy and Consent</h3>
+
+    <p>
+      Your documents will be stored privately and reviewed only by
+      authorized AMANA HUB administrators for verification.
+    </p>
+
+    <label>
+      <input
+        id="existingAgentDocumentConsent"
+        type="checkbox"
+        style="width:auto"
+        required
+      >
+      I agree to the secure storage and review of my documents.
+    </label>
+
+    <p id="existingAgentDocumentMessage" style="font-weight:bold"></p>
+
+    <button
+      type="button"
+      id="existingAgentDocumentButton"
+      onclick="submitExistingAgentDocuments()"
+    >
+      Upload Documents
+    </button>
+
+  </div>
 </section>
 
 
@@ -1026,7 +1119,7 @@ async function openAgentApplication() {
 
     const application = result.application;
 
-    // NO ACTIVE APPLICATION: ALLOW APPLYING
+    // NO ACTIVE APPLICATION
     if (!application) {
 
       showView("agentApplicationView");
@@ -1039,7 +1132,7 @@ async function openAgentApplication() {
       application.status || ""
     ).toUpperCase();
 
-    // APPROVED: OPEN AGENT DASHBOARD
+    // APPROVED
     if (status === "APPROVED") {
 
       alert(
@@ -1052,7 +1145,7 @@ async function openAgentApplication() {
 
     }
 
-    // PENDING: WAIT FOR REVIEW
+    // PENDING
     if (status === "PENDING") {
 
       alert(
@@ -1084,6 +1177,203 @@ async function openAgentApplication() {
 
 }
 
+
+// =====================================
+// OPEN EXISTING AGENT DOCUMENT UPLOAD
+// =====================================
+
+async function openAgentDocumentUpload() {
+
+  if (!currentAccessToken || !currentUser) {
+
+    alert("Please login with Pi Network first.");
+
+    showView("loginView");
+
+    return;
+
+  }
+
+  try {
+
+    const result = await apiRequest(
+      "/api/agents/application/me"
+    );
+
+    const application = result.application;
+
+    if (!application) {
+
+      alert("No Agent Application was found.");
+
+      return;
+
+    }
+
+    if (
+      String(application.status || "").toUpperCase() !== "APPROVED"
+    ) {
+
+      alert("Only approved agents can upload additional documents.");
+
+      return;
+
+    }
+
+    showView("agentDocumentUploadView");
+
+  } catch (error) {
+
+    console.error(
+      "Document upload access error:",
+      error
+    );
+
+    alert(
+      "Unable to open document upload. " + error.message
+    );
+
+  }
+
+}
+
+// =====================================
+// SUBMIT EXISTING AGENT DOCUMENTS
+// =====================================
+
+async function submitExistingAgentDocuments() {
+
+  if (!currentAccessToken || !currentUser) {
+    alert("Please login with Pi Network first.");
+    showView("loginView");
+    return;
+  }
+
+  const idFront = document.getElementById(
+    "existingAgentIdFront"
+  ).files[0];
+
+  const idBack = document.getElementById(
+    "existingAgentIdBack"
+  ).files[0];
+
+  const profilePhoto = document.getElementById(
+    "existingAgentProfilePhoto"
+  ).files[0];
+
+  const experienceDocuments = document.getElementById(
+    "existingAgentExperienceDocuments"
+  ).files;
+
+  const consent = document.getElementById(
+    "existingAgentDocumentConsent"
+  ).checked;
+
+  const message = document.getElementById(
+    "existingAgentDocumentMessage"
+  );
+
+  const button = document.getElementById(
+    "existingAgentDocumentButton"
+  );
+
+  if (!idFront || !idBack || !profilePhoto) {
+    alert("Please select all three required documents.");
+    return;
+  }
+
+  if (!consent) {
+    alert("Please agree to document storage and review.");
+    return;
+  }
+
+  if (experienceDocuments.length > 3) {
+    alert("You can upload a maximum of 3 experience documents.");
+    return;
+  }
+
+  const allFiles = [
+    idFront,
+    idBack,
+    profilePhoto,
+    ...Array.from(experienceDocuments)
+  ];
+
+  for (const file of allFiles) {
+
+    if (file.size > 10 * 1024 * 1024) {
+      alert(file.name + " is larger than 10 MB.");
+      return;
+    }
+
+  }
+
+  const formData = new FormData();
+
+  formData.append("idFront", idFront);
+  formData.append("idBack", idBack);
+  formData.append("profilePhoto", profilePhoto);
+
+  Array.from(experienceDocuments).forEach(function(file) {
+    formData.append("experienceDocuments", file);
+  });
+
+  formData.append("documentConsent", "true");
+
+  button.disabled = true;
+  message.textContent = "Uploading documents...";
+
+  try {
+
+    const response = await fetch(
+      BACKEND_URL + "/api/agents/application/me/documents",
+      {
+        method: "POST",
+        headers: {
+          Authorization: "Bearer " + currentAccessToken
+        },
+        body: formData
+      }
+    );
+
+    const result = await response.json();
+
+    if (!response.ok) {
+      throw new Error(
+        result.error || "Document upload failed."
+      );
+    }
+
+    message.textContent =
+      "Documents uploaded successfully. Your application remains APPROVED.";
+
+    alert(
+      "Documents uploaded successfully! Your Agent Application remains APPROVED."
+    );
+
+    document.getElementById("existingAgentIdFront").value = "";
+    document.getElementById("existingAgentIdBack").value = "";
+    document.getElementById("existingAgentProfilePhoto").value = "";
+    document.getElementById("existingAgentExperienceDocuments").value = "";
+    document.getElementById("existingAgentDocumentConsent").checked = false;
+
+    showView("agentDashboardView");
+
+  } catch (error) {
+
+    console.error("Agent document upload error:", error);
+
+    message.textContent = error.message;
+
+    alert(error.message);
+
+  } finally {
+
+    button.disabled = false;
+
+  }
+
+}
 // =====================================
 // VIEW NAVIGATION
 // =====================================
@@ -1102,9 +1392,13 @@ const VIEW_IDS = [
   "agentOpportunityView",
   "agentDetailsView",
   "agentApplicationView",
-  "agentSuccessView",
+    "agentSuccessView",
   "agentDashboardView",
+  "agentDocumentUploadView",
   "businessDashboardView",
+
+  
+  
   "productManagementView",
   "notificationsView"
 ];
