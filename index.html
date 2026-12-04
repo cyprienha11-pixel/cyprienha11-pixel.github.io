@@ -2353,7 +2353,7 @@ async function loadAgentDashboard() {
 
   try {
 
-    const result = await apiRequest("/api/agents/sales");
+    const result = await apiRequest("/api/agents/sales/me");
 
     agentSales = result.sales || [];
 
