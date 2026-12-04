@@ -1854,15 +1854,24 @@ function reviewTestOrder() {
 
 }
 
-
 // =====================================
 // SUBMIT CUSTOMER ORDER
+// PI NETWORK PAYMENT INTEGRATION
 // =====================================
 
 async function submitTestOrder() {
 
+  if (submitTestOrder.inProgress) {
+    return;
+  }
+
   if (!currentAccessToken || !currentUser) {
     alert("Please login with Pi Network first.");
+    return;
+  }
+
+  if (typeof Pi === "undefined") {
+    alert("Pi Browser is required for payment.");
     return;
   }
 
@@ -1881,71 +1890,232 @@ async function submitTestOrder() {
     return;
   }
 
-  let total = 0;
-
   const items = cart.map(function(item) {
-
-    const itemTotal = Number(item.price) * Number(item.quantity);
-
-    total += itemTotal;
 
     return {
       productId: item.id,
       productName: item.name,
       price: Number(item.price),
-      quantity: Number(item.quantity),
-      total: itemTotal
+      quantity: Number(item.quantity)
     };
 
   });
 
-  const order = {
-    id: "ORDER-" + Date.now(),
-    customer: customer,
-    phone: phone,
-    location: location,
-    notes: notes,
-    items: items,
-    total: total,
-    status: "TEST SUBMITTED",
-    createdAt: new Date().toISOString()
-  };
+  submitTestOrder.inProgress = true;
 
   try {
 
+    // STEP 1: CREATE CUSTOMER ORDER
     const result = await apiRequest("/api/orders", {
       method: "POST",
-      body: JSON.stringify(order)
+      body: JSON.stringify({
+        customer: customer,
+        phone: phone,
+        location: location,
+        notes: notes,
+        items: items
+      })
     });
 
-    const savedOrder = result.order || order;
+    if (
+      !result.success ||
+      !result.order ||
+      !result.payment
+    ) {
+      throw new Error("Order creation failed.");
+    }
 
-    testOrders.unshift(savedOrder);
+    const savedOrder = result.order;
+    const piAmount = Number(result.payment.pi_amount);
 
-    cart = [];
+    if (
+      !Number.isFinite(piAmount) ||
+      piAmount <= 0
+    ) {
+      throw new Error("Invalid Pi payment amount.");
+    }
 
-    saveData();
+    // STEP 2: START PI PAYMENT
+    Pi.createPayment(
+      {
+        amount: piAmount,
 
-    document.getElementById("submittedOrderDetails").innerHTML = `
-      <p>Order ID: ${escapeHTML(savedOrder.id)}</p>
-      <p>Customer: ${escapeHTML(customer)}</p>
-      <p>Phone: ${escapeHTML(phone)}</p>
-      <p>Location: ${escapeHTML(location)}</p>
-      <p>Total: ${formatRWF(total)}</p>
-      <p>Status: TEST SUBMITTED</p>
-    `;
+        memo: "AMANA HUB Customer Order " + savedOrder.id,
 
-    showView("orderSubmittedView");
+        metadata: {
+          orderId: String(savedOrder.id)
+        }
+      },
+
+      {
+
+        // STEP 3: SERVER APPROVAL
+        onReadyForServerApproval: async function(paymentId) {
+
+          const approval = await apiRequest(
+            "/api/payments/approve",
+            {
+              method: "POST",
+              body: JSON.stringify({
+                paymentId: paymentId
+              })
+            }
+          );
+
+          if (!approval.success) {
+            throw new Error("Pi payment approval failed.");
+          }
+
+          console.log("Pi payment approved:", paymentId);
+        },
+
+        // STEP 4: SERVER COMPLETION
+        onReadyForServerCompletion: async function(paymentId, txid) {
+
+          const completion = await apiRequest(
+            "/api/payments/complete",
+            {
+              method: "POST",
+              body: JSON.stringify({
+                paymentId: paymentId,
+                txid: txid
+              })
+            }
+          );
+
+          if (
+            !completion.success ||
+            completion.payment_status !== "COMPLETED"
+          ) {
+            throw new Error("Pi payment completion failed.");
+          }
+
+          // PAYMENT CONFIRMED
+          const paidOrder = {
+            ...savedOrder,
+            status: "PAID",
+            payment_status: "COMPLETED",
+            txid: txid
+          };
+
+          const existingIndex = testOrders.findIndex(
+            item => item.id === paidOrder.id
+          );
+
+          if (existingIndex >= 0) {
+            testOrders[existingIndex] = paidOrder;
+          } else {
+            testOrders.unshift(paidOrder);
+          }
+
+          // CLEAR CART ONLY AFTER PAYMENT SUCCESS
+          cart = [];
+
+          saveData();
+
+          document.getElementById(
+            "submittedOrderDetails"
+          ).innerHTML = `
+
+            <h3>Payment Successful!</h3>
+
+            <p>
+              Order ID:
+              ${escapeHTML(paidOrder.id)}
+            </p>
+
+            <p>
+              Customer:
+              ${escapeHTML(customer)}
+            </p>
+
+            <p>
+              Phone:
+              ${escapeHTML(phone)}
+            </p>
+
+            <p>
+              Location:
+              ${escapeHTML(location)}
+            </p>
+
+            <p>
+              Total:
+              ${formatRWF(Number(paidOrder.total))}
+            </p>
+
+            <p>
+              Pi Paid:
+              ${piAmount.toFixed(7)} π
+            </p>
+
+            <p>
+              Payment Status: COMPLETED
+            </p>
+
+            <p>
+              Order Status: PAID
+            </p>
+
+          `;
+
+          submitTestOrder.inProgress = false;
+
+          showView("orderSubmittedView");
+
+          alert("Your Pi payment was completed successfully!");
+
+        },
+
+        // PAYMENT CANCELLED
+        onCancel: function(paymentId) {
+
+          console.log("Payment cancelled:", paymentId);
+
+          submitTestOrder.inProgress = false;
+
+          alert(
+            "Payment was cancelled. Your cart has been preserved."
+          );
+
+        },
+
+        // PAYMENT ERROR
+        onError: function(error, payment) {
+
+          console.error(
+            "Pi Payment Error:",
+            error,
+            payment
+          );
+
+          submitTestOrder.inProgress = false;
+
+          alert(
+            "Pi payment error: " +
+            (error.message || "Please try again.")
+          );
+
+        }
+
+      }
+    );
 
   } catch (error) {
 
-    console.error("Order submission error:", error);
+    console.error("Customer order error:", error);
 
-    alert("Order could not be submitted: " + error.message);
+    submitTestOrder.inProgress = false;
+
+    alert(
+      "Order or payment could not start: " +
+      error.message
+    );
 
   }
 
 }
+
 
 
 // =====================================
