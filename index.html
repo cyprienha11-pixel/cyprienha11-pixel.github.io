@@ -2238,11 +2238,13 @@ function openOrderDetails(order) {
 
   const container =
     document.getElementById("orderDetailsContent");
-window.currentViewingOrder = order;
+
   if (!container || !order) {
     alert("Order details could not be opened.");
     return;
   }
+
+  window.currentViewingOrder = order;
 
   let items = [];
 
@@ -2299,6 +2301,34 @@ window.currentViewingOrder = order;
     order.payment_status || "UNPAID"
   ).toUpperCase();
 
+  let payButtonHTML = "";
+
+  if (
+    paymentStatus === "UNPAID" &&
+    !order.payment_id &&
+    piAmount > 0
+  ) {
+
+    payButtonHTML = `
+      <button
+        class="primary-button"
+        onclick="payExistingOrder()"
+        style="width:100%; margin-top:15px;"
+      >
+        🟣 Pay with Pi
+      </button>
+    `;
+
+  } else if (paymentStatus === "COMPLETED") {
+
+    payButtonHTML = `
+      <p style="color:green; font-weight:bold;">
+        ✅ Payment Successfully Completed
+      </p>
+    `;
+
+  }
+
   const paymentHTML = `
     <hr>
 
@@ -2341,6 +2371,8 @@ window.currentViewingOrder = order;
       Transaction ID:
       ${escapeHTML(order.txid || "Not yet available")}
     </p>
+
+    ${payButtonHTML}
   `;
 
   container.innerHTML = `
@@ -2386,6 +2418,188 @@ window.currentViewingOrder = order;
   `;
 
   showView("orderDetailsView");
+
+}
+
+
+// =====================================
+// PAY EXISTING CUSTOMER ORDER WITH PI
+// =====================================
+
+async function payExistingOrder() {
+
+  if (payExistingOrder.inProgress) {
+    return;
+  }
+
+  const order = window.currentViewingOrder;
+
+  if (!order) {
+    alert("Order could not be found.");
+    return;
+  }
+
+  if (!currentAccessToken || !currentUser) {
+    alert("Please login with Pi Network first.");
+    return;
+  }
+
+  if (typeof Pi === "undefined") {
+    alert("Pi Browser is required for payment.");
+    return;
+  }
+
+  if (
+    String(order.payment_status || "UNPAID").toUpperCase()
+    !== "UNPAID"
+  ) {
+    alert("This order is not available for a new payment.");
+    return;
+  }
+
+  if (order.payment_id) {
+    alert("This order already has a payment ID. Please check its payment status first.");
+    return;
+  }
+
+  const orderId = order.id || order.order_id;
+  const piAmount = Number(order.pi_amount);
+
+  if (!orderId || !Number.isFinite(piAmount) || piAmount <= 0) {
+    alert("Order ID or Pi payment amount is invalid.");
+    return;
+  }
+
+  if (!confirm(
+    "You are about to pay " +
+    piAmount.toFixed(6) +
+    " Pi for order " +
+    orderId +
+    ". Continue?"
+  )) {
+    return;
+  }
+
+  payExistingOrder.inProgress = true;
+
+  try {
+
+    Pi.createPayment(
+      {
+        amount: piAmount,
+
+        memo: "AMANA HUB Customer Order " + orderId,
+
+        metadata: {
+          orderId: String(orderId)
+        }
+      },
+
+      {
+
+        // SERVER APPROVAL
+        onReadyForServerApproval: async function(paymentId) {
+
+          const approval = await apiRequest(
+            "/api/payments/approve",
+            {
+              method: "POST",
+              body: JSON.stringify({
+                paymentId: paymentId
+              })
+            }
+          );
+
+          if (!approval.success) {
+            throw new Error("Pi payment approval failed.");
+          }
+
+          order.payment_id = paymentId;
+
+          console.log("Existing order payment approved:", paymentId);
+        },
+
+        // SERVER COMPLETION
+        onReadyForServerCompletion: async function(paymentId, txid) {
+
+          const completion = await apiRequest(
+            "/api/payments/complete",
+            {
+              method: "POST",
+              body: JSON.stringify({
+                paymentId: paymentId,
+                txid: txid
+              })
+            }
+          );
+
+          if (
+            !completion.success ||
+            completion.payment_status !== "COMPLETED"
+          ) {
+            throw new Error("Pi payment completion failed.");
+          }
+
+          order.payment_id = paymentId;
+          order.txid = txid;
+          order.payment_status = "COMPLETED";
+          order.status = "PAID";
+
+          payExistingOrder.inProgress = false;
+
+          openOrderDetails(order);
+
+          alert(
+            "Payment completed successfully! Your order is now PAID."
+          );
+
+        },
+
+        // PAYMENT CANCELLED
+        onCancel: function(paymentId) {
+
+          console.log("Payment cancelled:", paymentId);
+
+          payExistingOrder.inProgress = false;
+
+          alert(
+            "Payment cancelled. Your existing order has been preserved."
+          );
+
+        },
+
+        // PAYMENT ERROR
+        onError: function(error, payment) {
+
+          console.error(
+            "Existing Order Payment Error:",
+            error,
+            payment
+          );
+
+          payExistingOrder.inProgress = false;
+
+          alert(
+            "Payment error: " +
+            (error.message || "Please try again.")
+          );
+
+        }
+
+      }
+    );
+
+  } catch (error) {
+
+    console.error("Existing order payment error:", error);
+
+    payExistingOrder.inProgress = false;
+
+    alert(
+      "Payment could not start: " + error.message
+    );
+
+  }
 
 }
 
