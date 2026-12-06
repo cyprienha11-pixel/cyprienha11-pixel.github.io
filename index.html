@@ -2230,7 +2230,6 @@ async function loadMyOrders() {
 
 }
 
-
 // =====================================
 // OPEN CUSTOMER ORDER DETAILS
 // =====================================
@@ -2241,25 +2240,18 @@ function openOrderDetails(order) {
     document.getElementById("orderDetailsContent");
 
   if (!container || !order) {
-
     alert("Order details could not be opened.");
-
     return;
-
   }
 
   let items = [];
 
   try {
-
     items = Array.isArray(order.items)
       ? order.items
       : JSON.parse(order.items || "[]");
-
   } catch (error) {
-
     items = [];
-
   }
 
   let productsHTML = "";
@@ -2271,7 +2263,6 @@ function openOrderDetails(order) {
     );
 
     const quantity = Number(item.quantity || 0);
-
     const price = Number(item.price || 0);
 
     const subtotal = Number(
@@ -2297,13 +2288,70 @@ function openOrderDetails(order) {
 
   });
 
+  const totalRWF = Number(
+    order.total || order.total_amount || 0
+  );
+
+  const piAmount = Number(order.pi_amount || 0);
+  const piPrice = Number(order.pi_price_rwf || 0);
+
+  const paymentStatus = String(
+    order.payment_status || "UNPAID"
+  ).toUpperCase();
+
+  const paymentHTML = `
+    <hr>
+
+    <h3>🟣 Pi Network Payment</h3>
+
+    <p>
+      Total in RWF:
+      <strong>${formatRWF(totalRWF)}</strong>
+    </p>
+
+    <p>
+      Pi Price:
+      <strong>
+        ${piPrice > 0
+          ? formatRWF(piPrice)
+          : "Not available"}
+      </strong>
+    </p>
+
+    <p>
+      Pi Amount:
+      <strong>
+        ${piAmount > 0
+          ? piAmount.toFixed(6) + " Pi"
+          : "Not available"}
+      </strong>
+    </p>
+
+    <p>
+      Payment Status:
+      <strong>${escapeHTML(paymentStatus)}</strong>
+    </p>
+
+    <p>
+      Payment ID:
+      ${escapeHTML(order.payment_id || "Not yet available")}
+    </p>
+
+    <p>
+      Transaction ID:
+      ${escapeHTML(order.txid || "Not yet available")}
+    </p>
+  `;
+
   container.innerHTML = `
 
     <h3>📦 Order Information</h3>
 
     <p>
       Order ID:
-      <strong>${escapeHTML(order.id || order.order_id || "")}</strong>
+      <strong>
+        ${escapeHTML(order.id || order.order_id || "")}
+      </strong>
     </p>
 
     <p>
@@ -2331,13 +2379,15 @@ function openOrderDetails(order) {
 
     <hr>
 
-    <h2>Total: ${formatRWF(order.total || order.total_amount || 0)}</h2>
+    <h2>Total: ${formatRWF(totalRWF)}</h2>
+
+    ${paymentHTML}
 
   `;
 
   showView("orderDetailsView");
 
-  }
+}
 
   // =====================================
 // SUBMIT AGENT APPLICATION
