@@ -2238,7 +2238,7 @@ function openOrderDetails(order) {
 
   const container =
     document.getElementById("orderDetailsContent");
-
+window.currentViewingOrder = order;
   if (!container || !order) {
     alert("Order details could not be opened.");
     return;
