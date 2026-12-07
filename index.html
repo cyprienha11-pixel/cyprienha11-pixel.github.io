@@ -3448,6 +3448,10 @@ async function renderBusinessOrders() {
         order.payment_status || "UNKNOWN"
       ).toUpperCase();
 
+      const fulfillmentStatus = String(
+        order.fulfillment_status || "PENDING"
+      ).toUpperCase();
+
       const piPrice = Number(order.pi_price_rwf || 0);
 
       const piAmount = Number(order.pi_amount || 0);
@@ -3505,15 +3509,25 @@ async function renderBusinessOrders() {
           <strong>Total: ${formatRWF(order.total || 0)}</strong>
         </p>
 
+        <hr>
+
+        <h4>📋 Order Information</h4>
+
         <p>
-          <strong>Status: ${escapeHTML(currentStatus)}</strong>
+          Order Status:
+          <strong>${escapeHTML(currentStatus)}</strong>
+        </p>
+
+        <p>
+          Fulfillment Status:
+          <strong>${escapeHTML(fulfillmentStatus)}</strong>
         </p>
 
         ${paymentDetailsHTML}
 
         <hr>
 
-        <h4>Update Order Status</h4>
+        <h4>Update Fulfillment Status</h4>
 
         <button
           type="button"
