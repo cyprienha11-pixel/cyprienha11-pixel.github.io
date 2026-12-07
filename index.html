@@ -3399,9 +3399,11 @@ async function renderBusinessOrders() {
 
       div.className = "card";
 
-      div.dataset.orderId = String(order.id || "").toLowerCase();
+      div.dataset.orderId =
+        String(order.id || "").toLowerCase();
 
-      div.dataset.customerName = String(order.customer || "").toLowerCase();
+      div.dataset.customerName =
+        String(order.customer || "").toLowerCase();
 
       let items = [];
 
@@ -3414,6 +3416,7 @@ async function renderBusinessOrders() {
       } catch (error) {
 
         items = [];
+
       }
 
       const productsHTML = items.map(function(item) {
@@ -3441,6 +3444,47 @@ async function renderBusinessOrders() {
         order.status || "PENDING"
       ).toUpperCase();
 
+      const paymentStatus = String(
+        order.payment_status || "UNKNOWN"
+      ).toUpperCase();
+
+      const piPrice = Number(order.pi_price_rwf || 0);
+
+      const piAmount = Number(order.pi_amount || 0);
+
+      const paymentDetailsHTML = `
+
+        <hr>
+
+        <h4>🟣 Pi Network Payment</h4>
+
+        <p>
+          Pi Price:
+          ${piPrice > 0 ? formatRWF(piPrice) : "Not available"}
+        </p>
+
+        <p>
+          Pi Amount:
+          ${piAmount > 0 ? piAmount.toFixed(6) + " Pi" : "Not available"}
+        </p>
+
+        <p>
+          Payment Status:
+          <strong>${escapeHTML(paymentStatus)}</strong>
+        </p>
+
+        <p>
+          Payment ID:
+          ${escapeHTML(order.payment_id || "Not yet available")}
+        </p>
+
+        <p>
+          Transaction ID:
+          ${escapeHTML(order.txid || "Not yet available")}
+        </p>
+
+      `;
+
       div.innerHTML = `
 
         <h3>${escapeHTML(order.id || "Order")}</h3>
@@ -3464,6 +3508,10 @@ async function renderBusinessOrders() {
         <p>
           <strong>Status: ${escapeHTML(currentStatus)}</strong>
         </p>
+
+        ${paymentDetailsHTML}
+
+        <hr>
 
         <h4>Update Order Status</h4>
 
@@ -3509,7 +3557,6 @@ async function renderBusinessOrders() {
   }
 
 }
-
 
 // =====================================
 // SEARCH CUSTOMER ORDERS
