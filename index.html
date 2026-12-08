@@ -2158,8 +2158,6 @@ async function submitTestOrder() {
 
 }
 
-
-
 // =====================================
 // LOAD CUSTOMER ORDERS
 // =====================================
@@ -2184,50 +2182,9 @@ async function loadMyOrders() {
       ? result
       : (result.orders || []);
 
-    if (orders.length === 0) {
+    window.myCustomerOrders = orders;
 
-      container.innerHTML = "<p>You have no orders yet.</p>";
-
-      return;
-
-    }
-
-    container.innerHTML = "";
-
-    orders.forEach(function(order) {
-
-      const orderId = order.id || order.order_id || "Order";
-
-      const div = document.createElement("div");
-
-      div.className = "card";
-      div.style.cursor = "pointer";
-
-      div.innerHTML = `
-        <h3>📦 ${escapeHTML(orderId)}</h3>
-
-        <p>
-          Status:
-          <strong>${escapeHTML(order.status || "PENDING")}</strong>
-        </p>
-
-        <p>
-          Total:
-          <strong>${formatRWF(order.total || order.total_amount || 0)}</strong>
-        </p>
-
-        <button type="button">
-          View Order Details →
-        </button>
-      `;
-
-      div.addEventListener("click", function() {
-        openOrderDetails(order);
-      });
-
-      container.appendChild(div);
-
-    });
+    renderMyOrders(orders);
 
   } catch (error) {
 
@@ -2240,6 +2197,102 @@ async function loadMyOrders() {
     `;
 
   }
+
+}
+
+
+// =====================================
+// RENDER CUSTOMER ORDERS
+// =====================================
+
+function renderMyOrders(orders) {
+
+  const container = document.getElementById("ordersList");
+
+  if (!container) return;
+
+  if (!orders || orders.length === 0) {
+
+    container.innerHTML = "<p>No matching orders found.</p>";
+
+    return;
+
+  }
+
+  container.innerHTML = "";
+
+  orders.forEach(function(order) {
+
+    const orderId = order.id || order.order_id || "Order";
+
+    const div = document.createElement("div");
+
+    div.className = "card";
+    div.style.cursor = "pointer";
+
+    div.innerHTML = `
+      <h3>📦 ${escapeHTML(orderId)}</h3>
+
+      <p>
+        Status:
+        <strong>${escapeHTML(order.status || "PENDING")}</strong>
+      </p>
+
+      <p>
+        Total:
+        <strong>${formatRWF(order.total || order.total_amount || 0)}</strong>
+      </p>
+
+      <button type="button">
+        View Order Details →
+      </button>
+    `;
+
+    div.addEventListener("click", function() {
+      openOrderDetails(order);
+    });
+
+    container.appendChild(div);
+
+  });
+
+}
+
+
+// =====================================
+// FILTER CUSTOMER ORDERS
+// =====================================
+
+function filterMyOrders() {
+
+  const searchInput = document.getElementById("myOrdersSearch");
+
+  if (!searchInput) return;
+
+  const searchTerm = searchInput.value
+    .trim()
+    .toLowerCase();
+
+  const orders = window.myCustomerOrders || [];
+
+  const filteredOrders = orders.filter(function(order) {
+
+    const orderId = String(
+      order.id || order.order_id || ""
+    ).toLowerCase();
+
+    const customerName = String(
+      order.customer || ""
+    ).toLowerCase();
+
+    return (
+      orderId.includes(searchTerm) ||
+      customerName.includes(searchTerm)
+    );
+
+  });
+
+  renderMyOrders(filteredOrders);
 
 }
 
