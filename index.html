@@ -2200,7 +2200,6 @@ async function loadMyOrders() {
 
 }
 
-
 // =====================================
 // RENDER CUSTOMER ORDERS
 // =====================================
@@ -2225,6 +2224,18 @@ function renderMyOrders(orders) {
 
     const orderId = order.id || order.order_id || "Order";
 
+    const orderStatus = String(
+      order.status || "PENDING"
+    ).toUpperCase();
+
+    const paymentStatus = String(
+      order.payment_status || "UNPAID"
+    ).toUpperCase();
+
+    const fulfillmentStatus = String(
+      order.fulfillment_status || "PENDING"
+    ).toUpperCase();
+
     const div = document.createElement("div");
 
     div.className = "card";
@@ -2234,13 +2245,25 @@ function renderMyOrders(orders) {
       <h3>📦 ${escapeHTML(orderId)}</h3>
 
       <p>
-        Status:
-        <strong>${escapeHTML(order.status || "PENDING")}</strong>
+        Order Status:
+        <strong>${escapeHTML(orderStatus)}</strong>
+      </p>
+
+      <p>
+        Payment Status:
+        <strong>${escapeHTML(paymentStatus)}</strong>
+      </p>
+
+      <p>
+        Fulfillment Status:
+        <strong>${escapeHTML(fulfillmentStatus)}</strong>
       </p>
 
       <p>
         Total:
-        <strong>${formatRWF(order.total || order.total_amount || 0)}</strong>
+        <strong>
+          ${formatRWF(order.total || order.total_amount || 0)}
+        </strong>
       </p>
 
       <button type="button">
@@ -2257,7 +2280,6 @@ function renderMyOrders(orders) {
   });
 
 }
-
 
 // =====================================
 // FILTER CUSTOMER ORDERS
