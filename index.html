@@ -2273,21 +2273,15 @@ function openOrderDetails(order) {
 
     productsHTML += `
       <div class="card">
-
         <h3>📦 ${name}</h3>
-
         <p>Quantity: ${quantity}</p>
-
         <p>Unit Price: ${formatRWF(price)}</p>
-
         <p>
           Subtotal:
           <strong>${formatRWF(subtotal)}</strong>
         </p>
-
       </div>
     `;
-
   });
 
   const totalRWF = Number(
@@ -2297,8 +2291,16 @@ function openOrderDetails(order) {
   const piAmount = Number(order.pi_amount || 0);
   const piPrice = Number(order.pi_price_rwf || 0);
 
+  const orderStatus = String(
+    order.status || "PENDING"
+  ).toUpperCase();
+
   const paymentStatus = String(
     order.payment_status || "UNPAID"
+  ).toUpperCase();
+
+  const fulfillmentStatus = String(
+    order.fulfillment_status || "PENDING"
   ).toUpperCase();
 
   let payButtonHTML = "";
@@ -2326,12 +2328,10 @@ function openOrderDetails(order) {
         ✅ Payment Successfully Completed
       </p>
     `;
-
   }
 
   const paymentHTML = `
     <hr>
-
     <h3>🟣 Pi Network Payment</h3>
 
     <p>
@@ -2387,8 +2387,13 @@ function openOrderDetails(order) {
     </p>
 
     <p>
-      Status:
-      <strong>${escapeHTML(order.status || "PENDING")}</strong>
+      Order Status:
+      <strong>${escapeHTML(orderStatus)}</strong>
+    </p>
+
+    <p>
+      Fulfillment Status:
+      <strong>${escapeHTML(fulfillmentStatus)}</strong>
     </p>
 
     <hr>
@@ -2396,11 +2401,8 @@ function openOrderDetails(order) {
     <h3>👤 Customer Information</h3>
 
     <p>Name: ${escapeHTML(order.customer || "")}</p>
-
     <p>Phone: ${escapeHTML(order.phone || "")}</p>
-
     <p>Location: ${escapeHTML(order.location || "")}</p>
-
     <p>Notes: ${escapeHTML(order.notes || "None")}</p>
 
     <hr>
@@ -2420,7 +2422,6 @@ function openOrderDetails(order) {
   showView("orderDetailsView");
 
 }
-
 
 // =====================================
 // PAY EXISTING CUSTOMER ORDER WITH PI
