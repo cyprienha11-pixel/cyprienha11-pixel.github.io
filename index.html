@@ -344,7 +344,6 @@ hr{
 
 </section>
 
-
 <!-- ORDER SUBMITTED VIEW -->
 <section id="orderSubmittedView" class="view">
 
@@ -366,7 +365,6 @@ hr{
 
 </section>
 
-
 <!-- ORDERS VIEW -->
 <section id="ordersView" class="view">
 
@@ -377,13 +375,28 @@ hr{
   <div class="card">
     <h2>📦 My Orders</h2>
 
+    <!-- CUSTOMER ORDER SEARCH -->
+    <input
+      type="search"
+      id="myOrdersSearch"
+      placeholder="🔎 Search by Order ID or Customer Name..."
+      oninput="filterMyOrders()"
+      style="
+        width:100%;
+        padding:12px;
+        margin:12px 0;
+        border:1px solid #ccc;
+        border-radius:8px;
+        box-sizing:border-box;
+      "
+    >
+
     <div id="ordersList">
       Loading orders...
     </div>
   </div>
 
 </section>
-
 
 <!-- ORDER DETAILS VIEW -->
 <section id="orderDetailsView" class="view">
