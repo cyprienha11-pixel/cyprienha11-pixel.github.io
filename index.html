@@ -3516,7 +3516,6 @@ async function updateApplicationStatus(id, status) {
 
 }
 
-
 // =====================================
 // BUSINESS SALES
 // =====================================
@@ -3536,7 +3535,10 @@ async function renderBusinessSales() {
       "/api/admin/agents/sales"
     );
 
-    const sales = result.sales || [];
+    // Accept both array and object responses
+    const sales = Array.isArray(result)
+      ? result
+      : (Array.isArray(result.sales) ? result.sales : []);
 
     container.innerHTML = "";
 
@@ -3555,20 +3557,26 @@ async function renderBusinessSales() {
       div.className = "card";
 
       div.innerHTML = `
-        <h3>${escapeHTML(sale.product_name)}</h3>
-        <p>Agent: @${escapeHTML(sale.pi_username)}</p>
-        <p>Quantity: ${escapeHTML(sale.quantity)} KG</p>
-        <p>Commission: ${formatRWF(sale.commission)}</p>
-        <p>Status: ${escapeHTML(sale.status)}</p>
+        <h3>${escapeHTML(sale.product_name || sale.productName || "Product")}</h3>
+        <p>Agent: @${escapeHTML(sale.pi_username || "")}</p>
+        <p>Quantity: ${escapeHTML(sale.quantity || 0)} KG</p>
+        <p>Commission: ${formatRWF(sale.commission || 0)}</p>
+        <p>Status: <strong>${escapeHTML(sale.status || "PENDING")}</strong></p>
 
-        <button onclick="updateSaleStatus('${escapeHTML(sale.id)}','VERIFIED')">
-          Verify
-        </button>
+        ${
+          String(sale.status).toUpperCase() === "PENDING"
+          ? `
+            <button onclick="updateSaleStatus('${escapeHTML(sale.id)}','VERIFIED')">
+              Verify
+            </button>
 
-        <button class="danger"
-          onclick="updateSaleStatus('${escapeHTML(sale.id)}','REJECTED')">
-          Reject
-        </button>
+            <button class="danger"
+              onclick="updateSaleStatus('${escapeHTML(sale.id)}','REJECTED')">
+              Reject
+            </button>
+          `
+          : ""
+        }
       `;
 
       container.appendChild(div);
@@ -3584,7 +3592,7 @@ async function renderBusinessSales() {
 
   }
 
-}
+}  
 
 
 // =====================================
