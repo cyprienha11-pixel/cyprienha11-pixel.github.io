@@ -211,6 +211,10 @@ hr{
       📦 My Orders
     </button>
 
+    <button onclick="showView('notificationsView'); loadMyNotifications();">
+      🔔 Notifications
+    </button>
+
     <button onclick="showView('agentOpportunityView')">
       🤝 Become an Agent
     </button>
@@ -227,6 +231,23 @@ hr{
       ⚙️ Product Management
     </button>
   </div>
+</section>
+
+  <!-- NOTIFICATIONS VIEW -->
+<section id="notificationsView" class="view">
+
+  <button class="back-button" onclick="showView('homeView')">
+    ← Back Home
+  </button>
+
+  <div class="card">
+    <h2>🔔 My Notifications</h2>
+
+    <div id="notificationsList">
+      Loading notifications...
+    </div>
+  </div>
+
 </section>
 
 <!-- MARKETPLACE VIEW -->
