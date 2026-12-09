@@ -3952,6 +3952,7 @@ async function updateCustomerOrderStatus(orderId, status) {
   }
 
 }
+
 // =====================================
 // PRODUCT MANAGEMENT
 // =====================================
@@ -3991,6 +3992,25 @@ async function renderAdminProducts() {
       const div = document.createElement("div");
 
       div.className = "card";
+
+      // PRODUCT IMAGE
+      const imageUrl = product.image || product.image_url || "";
+
+      if (imageUrl) {
+
+        const image = document.createElement("img");
+
+        image.src = imageUrl;
+        image.alt = product.name || "Product image";
+        image.style.width = "100%";
+        image.style.maxWidth = "300px";
+        image.style.height = "180px";
+        image.style.objectFit = "cover";
+        image.style.borderRadius = "10px";
+
+        div.appendChild(image);
+
+      }
 
       const title = document.createElement("h3");
       title.textContent = product.name || "";
@@ -4044,7 +4064,6 @@ async function renderAdminProducts() {
   }
 
 }
-
 // =====================================
 // ADD PRODUCT
 // =====================================
