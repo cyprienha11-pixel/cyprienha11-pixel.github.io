@@ -2228,7 +2228,6 @@ async function loadMyNotifications() {
 
 }
 
-
 // =====================================
 // CUSTOMER: DISPLAY NOTIFICATIONS
 // =====================================
@@ -2236,8 +2235,26 @@ async function loadMyNotifications() {
 function renderMyNotifications(notifications) {
 
   const container = document.getElementById("notificationsList");
+  const badge = document.getElementById("notificationBadge");
 
   if (!container) return;
+
+  // Count unread notifications
+  const unreadCount = notifications.filter(
+    notification => notification.is_read === false
+  ).length;
+
+  // Update notification badge
+  if (badge) {
+
+    if (unreadCount > 0) {
+      badge.textContent = unreadCount > 99 ? "99+" : unreadCount;
+      badge.style.display = "inline-block";
+    } else {
+      badge.style.display = "none";
+    }
+
+  }
 
   if (!notifications.length) {
     container.innerHTML = "<p>You have no notifications yet.</p>";
@@ -2245,16 +2262,28 @@ function renderMyNotifications(notifications) {
   }
 
   container.innerHTML = notifications.map(notification => `
-    <div class="card" style="margin-bottom:12px;">
-      <h3>${escapeHTML(notification.title)}</h3>
+    <div class="card"
+         style="
+           margin-bottom:12px;
+           border-left:4px solid ${notification.is_read ? '#ccc' : '#6c2bd9'};
+         ">
+
+      <h3>
+        ${escapeHTML(notification.title)}
+        ${notification.is_read ? "" : " 🔴 NEW"}
+      </h3>
+
       <p>${escapeHTML(notification.message)}</p>
+
       <small>
         ${escapeHTML(notification.created_at || "")}
       </small>
+
     </div>
   `).join("");
 
 }
+
   
 // =====================================
 // LOAD CUSTOMER ORDERS
