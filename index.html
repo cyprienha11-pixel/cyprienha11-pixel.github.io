@@ -2157,7 +2157,72 @@ async function submitTestOrder() {
   }
 
 }
+// =====================================
+// CUSTOMER: LOAD MY NOTIFICATIONS
+// =====================================
 
+async function loadMyNotifications() {
+
+  const container = document.getElementById("notificationsList");
+
+  if (!container) return;
+
+  container.innerHTML = "Loading notifications...";
+
+  try {
+
+    if (!currentAccessToken || !currentUser) {
+      throw new Error("Please login with Pi Network first.");
+    }
+
+    const result = await apiRequest("/api/notifications/me");
+
+    const notifications = result.notifications || [];
+
+    renderMyNotifications(notifications);
+
+  } catch (error) {
+
+    console.error("Load notifications error:", error);
+
+    container.innerHTML = `
+      <p>Unable to load notifications.</p>
+      <p>${escapeHTML(error.message)}</p>
+      <button onclick="loadMyNotifications()">Try Again</button>
+    `;
+
+  }
+
+}
+
+
+// =====================================
+// CUSTOMER: DISPLAY NOTIFICATIONS
+// =====================================
+
+function renderMyNotifications(notifications) {
+
+  const container = document.getElementById("notificationsList");
+
+  if (!container) return;
+
+  if (!notifications.length) {
+    container.innerHTML = "<p>You have no notifications yet.</p>";
+    return;
+  }
+
+  container.innerHTML = notifications.map(notification => `
+    <div class="card" style="margin-bottom:12px;">
+      <h3>${escapeHTML(notification.title)}</h3>
+      <p>${escapeHTML(notification.message)}</p>
+      <small>
+        ${escapeHTML(notification.created_at || "")}
+      </small>
+    </div>
+  `).join("");
+
+}
+  
 // =====================================
 // LOAD CUSTOMER ORDERS
 // =====================================
