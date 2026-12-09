@@ -212,8 +212,20 @@ hr{
     </button>
 
     <button onclick="showView('notificationsView'); loadMyNotifications();">
-      🔔 Notifications
-    </button>
+  🔔 Notifications
+  <span
+    id="notificationBadge"
+    style="
+      display:none;
+      background:red;
+      color:white;
+      padding:2px 7px;
+      border-radius:50%;
+      font-size:12px;
+      margin-left:5px;
+    "
+  >0</span>
+</button>
 
     <button onclick="showView('agentOpportunityView')">
       🤝 Become an Agent
