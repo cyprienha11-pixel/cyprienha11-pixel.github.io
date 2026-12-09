@@ -4166,16 +4166,20 @@ async function editAdminProduct(id) {
 
   if (price === null) return;
 
-  const image_url = prompt(
+  const image = prompt(
     "Product image URL:",
-    product.image_url || ""
+    product.image || product.image_url || ""
   );
 
-  if (image_url === null) return;
+  if (image === null) return;
 
   const numericPrice = Number(price);
 
-  if (!name.trim() || !Number.isFinite(numericPrice) || numericPrice <= 0) {
+  if (
+    !name.trim() ||
+    !Number.isFinite(numericPrice) ||
+    numericPrice <= 0
+  ) {
 
     alert("Please enter a valid name and price.");
 
@@ -4193,7 +4197,7 @@ async function editAdminProduct(id) {
           name: name.trim(),
           description: description.trim(),
           price: numericPrice,
-          image_url: image_url.trim()
+          image: image.trim()
         })
       }
     );
@@ -4209,7 +4213,6 @@ async function editAdminProduct(id) {
   }
 
 }
-
 
 // =====================================
 // ACTIVATE / DEACTIVATE PRODUCT
