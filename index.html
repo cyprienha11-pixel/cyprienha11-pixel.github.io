@@ -3064,24 +3064,26 @@ async function loadAgentDashboard() {
 
   if (!currentUser) {
 
-    if (profile) profile.textContent = "Please login first.";
+    if (profile) {
+      profile.textContent = "Please login first.";
+    }
 
     return;
-
   }
 
   if (profile) {
-
     profile.textContent =
       "Pi Username: @" + currentUser.username;
-
   }
 
   try {
 
     const result = await apiRequest("/api/agents/sales/me");
 
-    agentSales = result.sales || [];
+    // Accept both array and object responses
+    agentSales = Array.isArray(result)
+      ? result
+      : (Array.isArray(result.sales) ? result.sales : []);
 
     saveData();
 
@@ -3092,15 +3094,14 @@ async function loadAgentDashboard() {
     console.error("Agent sales:", error);
 
     if (salesContainer) {
-
       salesContainer.textContent =
         "Unable to load sales. Please try again.";
-
     }
 
   }
 
 }
+      
 
 
 // =====================================
