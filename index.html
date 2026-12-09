@@ -2239,21 +2239,17 @@ function renderMyNotifications(notifications) {
 
   if (!container) return;
 
-  // Count unread notifications
+  window.myNotifications = notifications;
+
   const unreadCount = notifications.filter(
-    notification => notification.is_read === false
+    notification => !notification.is_read
   ).length;
 
-  // Update notification badge
   if (badge) {
-
-    if (unreadCount > 0) {
-      badge.textContent = unreadCount > 99 ? "99+" : unreadCount;
-      badge.style.display = "inline-block";
-    } else {
-      badge.style.display = "none";
-    }
-
+    badge.textContent = unreadCount > 99 ? "99+" : unreadCount;
+    badge.style.display = unreadCount > 0
+      ? "inline-block"
+      : "none";
   }
 
   if (!notifications.length) {
@@ -2263,14 +2259,13 @@ function renderMyNotifications(notifications) {
 
   container.innerHTML = notifications.map(notification => `
     <div class="card"
-         style="
-           margin-bottom:12px;
-           border-left:4px solid ${notification.is_read ? '#ccc' : '#6c2bd9'};
-         ">
+         style="margin-bottom:12px; border-left:4px solid ${
+           notification.is_read ? '#ccc' : '#6c2bd9'
+         };">
 
       <h3>
         ${escapeHTML(notification.title)}
-        ${notification.is_read ? "" : " 🔴 NEW"}
+        ${notification.is_read ? " ✓ READ" : " 🔴 NEW"}
       </h3>
 
       <p>${escapeHTML(notification.message)}</p>
@@ -2279,11 +2274,57 @@ function renderMyNotifications(notifications) {
         ${escapeHTML(notification.created_at || "")}
       </small>
 
+      ${
+        notification.is_read
+          ? ""
+          : `
+            <button onclick="markNotificationAsRead(${Number(notification.id)})">
+              ✓ Mark as Read
+            </button>
+          `
+      }
+
     </div>
   `).join("");
 
 }
 
+
+// =====================================
+// CUSTOMER: MARK NOTIFICATION AS READ
+// =====================================
+
+async function markNotificationAsRead(id) {
+
+  try {
+
+    await apiRequest(
+      `/api/notifications/${id}/read`,
+      { method: "PATCH" }
+    );
+
+    const notifications = window.myNotifications || [];
+
+    const notification = notifications.find(
+      item => Number(item.id) === Number(id)
+    );
+
+    if (notification) {
+      notification.is_read = true;
+    }
+
+    renderMyNotifications(notifications);
+
+  } catch (error) {
+
+    console.error("Mark notification as read error:", error);
+
+    alert("Unable to mark notification as read. Please try again.");
+
+  }
+
+}
+      
   
 // =====================================
 // LOAD CUSTOMER ORDERS
