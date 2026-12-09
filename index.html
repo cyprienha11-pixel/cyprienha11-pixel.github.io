@@ -3952,7 +3952,6 @@ async function updateCustomerOrderStatus(orderId, status) {
   }
 
 }
-
 // =====================================
 // PRODUCT MANAGEMENT
 // =====================================
@@ -3973,7 +3972,9 @@ async function renderAdminProducts() {
 
     const result = await apiRequest("/api/admin/products");
 
-    adminProducts = result.products || [];
+    adminProducts = Array.isArray(result)
+      ? result
+      : (Array.isArray(result.products) ? result.products : []);
 
     container.innerHTML = "";
 
@@ -4043,7 +4044,6 @@ async function renderAdminProducts() {
   }
 
 }
-
 
 // =====================================
 // ADD PRODUCT
