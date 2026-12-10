@@ -943,10 +943,11 @@ hr{
     </label>
 
     <input
-      id="newProductImage"
-      type="file"
-      accept="image/jpeg,image/png,image/webp"
-    >
+  id="newProductImage"
+  type="file"
+  accept="image/jpeg,image/png,image/webp"
+  onchange="previewProductImage()"
+>
 
     <!-- IMAGE PREVIEW -->
     <div id="productImagePreviewContainer"
