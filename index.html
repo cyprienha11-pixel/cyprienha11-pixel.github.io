@@ -189,16 +189,19 @@ hr{
 <section id="loginView" class="view active">
   <div class="card">
     <h2>Welcome to AMANA HUB</h2>
+
     <p>Connect with Pi Network and start trading.</p>
 
-    <button onclick="alert('LOGIN BUTTON IS WORKING'); loginWithPi();">
+    <button
+      type="button"
+      onclick="document.getElementById('loginMessage').textContent='BUTTON CLICKED'; loginWithPi();"
+    >
       🟣 Login with Pi Network
     </button>
 
     <p id="loginMessage"></p>
   </div>
 </section>
-
 <!-- HOME VIEW -->
 <section id="homeView" class="view">
   <div class="card">
