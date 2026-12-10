@@ -893,7 +893,6 @@ hr{
 
 </section>
 
-
 <!-- PRODUCT MANAGEMENT VIEW -->
 <section id="productManagementView" class="view">
 
@@ -911,7 +910,9 @@ hr{
     <div class="status warning">TEST MODE</div>
   </div>
 
+  <!-- ADD NEW PRODUCT -->
   <div class="card">
+
     <h3>➕ Add New Product</h3>
 
     <label for="newProductName">Product Name</label>
@@ -936,30 +937,61 @@ hr{
       placeholder="Enter price"
     >
 
-    <label for="newProductImage">Product Image URL</label>
+    <!-- PRODUCT IMAGE UPLOAD -->
+    <label for="newProductImage">
+      Product Image
+    </label>
+
     <input
       id="newProductImage"
-      type="url"
-      placeholder="https://example.com/image.jpg"
+      type="file"
+      accept="image/jpeg,image/png,image/webp"
     >
 
-    <button onclick="addAdminProduct()">
+    <!-- IMAGE PREVIEW -->
+    <div id="productImagePreviewContainer"
+         style="display:none; margin-top:15px;">
+
+      <p>Image Preview:</p>
+
+      <img
+        id="productImagePreview"
+        src=""
+        alt="Product Image Preview"
+        style="
+          width:100%;
+          max-width:300px;
+          height:180px;
+          object-fit:cover;
+          border-radius:10px;
+        "
+      >
+
+    </div>
+
+    <button
+      type="button"
+      onclick="addAdminProduct()"
+    >
       Save Product
     </button>
 
     <p id="productManagementMessage"></p>
+
   </div>
 
+  <!-- EXISTING PRODUCTS -->
   <div class="card">
+
     <h3>📦 Manage Existing Products</h3>
 
     <div id="adminProductsList">
       Loading products...
     </div>
+
   </div>
 
 </section>
-
 
 <!-- NOTIFICATIONS VIEW -->
 <section id="notificationsView" class="view">
