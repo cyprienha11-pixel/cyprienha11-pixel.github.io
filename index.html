@@ -4349,49 +4349,34 @@ async function addAdminProduct() {
 }
 
 // =====================================
-// EDIT PRODUCT
+// EDIT PRODUCT WITH GALLERY IMAGE
 // =====================================
 
 async function editAdminProduct(id) {
 
   const product = adminProducts.find(function(item) {
-
     return String(item.id) === String(id);
-
   });
 
   if (!product) {
-
     alert("Product not found.");
-
     return;
-
   }
 
   const name = prompt("Product name:", product.name);
-
   if (name === null) return;
 
   const description = prompt(
     "Product description:",
     product.description || ""
   );
-
   if (description === null) return;
 
   const price = prompt(
     "Product price:",
     product.price
   );
-
   if (price === null) return;
-
-  const image = prompt(
-    "Product image URL:",
-    product.image || product.image_url || ""
-  );
-
-  if (image === null) return;
 
   const numericPrice = Number(price);
 
@@ -4400,25 +4385,97 @@ async function editAdminProduct(id) {
     !Number.isFinite(numericPrice) ||
     numericPrice <= 0
   ) {
-
     alert("Please enter a valid name and price.");
-
     return;
-
   }
 
+  const changeImage = confirm(
+    "Do you want to select a new product image from your Gallery?"
+  );
+
+  const updateData = {
+    name: name.trim(),
+    description: description.trim(),
+    price: numericPrice
+  };
+
   try {
+
+    // =====================================
+    // SELECT IMAGE FROM PHONE GALLERY
+    // =====================================
+
+    if (changeImage) {
+
+      const imageInput = document.createElement("input");
+
+      imageInput.type = "file";
+      imageInput.accept = "image/jpeg,image/png,image/webp";
+
+      const imageFile = await new Promise(function(resolve) {
+
+        imageInput.onchange = function() {
+          resolve(imageInput.files[0] || null);
+        };
+
+        imageInput.addEventListener("cancel", function() {
+          resolve(null);
+        });
+
+        imageInput.click();
+
+      });
+
+      if (imageFile) {
+
+        const allowedTypes = [
+          "image/jpeg",
+          "image/png",
+          "image/webp"
+        ];
+
+        if (!allowedTypes.includes(imageFile.type)) {
+          alert("Only JPEG, PNG and WebP images are allowed.");
+          return;
+        }
+
+        if (imageFile.size > 5 * 1024 * 1024) {
+          alert("Image must not exceed 5 MB.");
+          return;
+        }
+
+        // Upload image to Supabase
+
+        const formData = new FormData();
+        formData.append("image", imageFile);
+
+        const uploadResult = await apiRequest(
+          "/api/admin/products/upload-image",
+          {
+            method: "POST",
+            body: formData
+          }
+        );
+
+        if (!uploadResult.success || !uploadResult.imageUrl) {
+          throw new Error("Image upload failed.");
+        }
+
+        updateData.image = uploadResult.imageUrl;
+
+      }
+
+    }
+
+    // =====================================
+    // UPDATE PRODUCT IN NEON
+    // =====================================
 
     await apiRequest(
       "/api/admin/products/" + encodeURIComponent(id),
       {
         method: "PATCH",
-        body: JSON.stringify({
-          name: name.trim(),
-          description: description.trim(),
-          price: numericPrice,
-          image: image.trim()
-        })
+        body: JSON.stringify(updateData)
       }
     );
 
@@ -4427,6 +4484,8 @@ async function editAdminProduct(id) {
     await renderAdminProducts();
 
   } catch (error) {
+
+    console.error("Edit product error:", error);
 
     alert("Product update failed: " + error.message);
 
