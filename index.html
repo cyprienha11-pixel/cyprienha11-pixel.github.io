@@ -4119,8 +4119,9 @@ async function renderAdminProducts() {
   }
 
 }
-// =====================================
-// ADD PRODUCT
+
+  // =====================================
+// ADD PRODUCT WITH SUPABASE IMAGE UPLOAD
 // =====================================
 
 async function addAdminProduct() {
@@ -4134,46 +4135,139 @@ async function addAdminProduct() {
   const price =
     Number(document.getElementById("newProductPrice").value);
 
-  const image_url =
-    document.getElementById("newProductImage").value.trim();
+  const imageInput =
+    document.getElementById("newProductImage");
+
+  const imageFile =
+    imageInput.files[0];
 
   const message =
     document.getElementById("productManagementMessage");
 
+  // Validate product information
   if (!name || !Number.isFinite(price) || price <= 0) {
 
     alert("Enter a product name and a valid price.");
-
     return;
 
   }
 
-  message.textContent = "Saving product...";
+  // Require product image
+  if (!imageFile) {
+
+    alert("Please select a product image.");
+    return;
+
+  }
+
+  // Validate image type
+  const allowedTypes = [
+    "image/jpeg",
+    "image/png",
+    "image/webp"
+  ];
+
+  if (!allowedTypes.includes(imageFile.type)) {
+
+    alert("Only JPEG, PNG and WebP images are allowed.");
+    return;
+
+  }
+
+  // Validate image size
+  if (imageFile.size > 5 * 1024 * 1024) {
+
+    alert("Product image must not exceed 5 MB.");
+    return;
+
+  }
+
+  message.textContent = "Uploading product image...";
 
   try {
 
+    // =====================================
+    // STEP 1: UPLOAD IMAGE TO SUPABASE
+    // =====================================
+
+    const formData = new FormData();
+
+    formData.append("image", imageFile);
+
+    const uploadResult = await apiRequest(
+      "/api/admin/products/upload-image",
+      {
+        method: "POST",
+        body: formData
+      }
+    );
+
+    if (!uploadResult.success || !uploadResult.imageUrl) {
+
+      throw new Error("Product image upload failed.");
+
+    }
+
+    const imageUrl = uploadResult.imageUrl;
+
+    message.textContent = "Image uploaded. Saving product...";
+
+    // =====================================
+    // STEP 2: SAVE PRODUCT TO NEON DATABASE
+    // =====================================
+
     await apiRequest("/api/admin/products", {
+
       method: "POST",
+
       body: JSON.stringify({
+
         name: name,
         description: description,
         price: price,
-        image: image_url
+        image: imageUrl
+
       })
+
     });
+
+    // =====================================
+    // STEP 3: CLEAR FORM
+    // =====================================
+
+    document.getElementById("newProductName").value = "";
+
+    document.getElementById("newProductDescription").value = "";
+
+    document.getElementById("newProductPrice").value = "";
+
+    imageInput.value = "";
+
+    const previewContainer =
+      document.getElementById("productImagePreviewContainer");
+
+    const previewImage =
+      document.getElementById("productImagePreview");
+
+    if (previewContainer) {
+      previewContainer.style.display = "none";
+    }
+
+    if (previewImage) {
+      previewImage.src = "";
+    }
 
     message.textContent = "Product saved successfully.";
 
-    document.getElementById("newProductName").value = "";
-    document.getElementById("newProductDescription").value = "";
-    document.getElementById("newProductPrice").value = "";
-    document.getElementById("newProductImage").value = "";
+    // =====================================
+    // STEP 4: REFRESH PRODUCT LIST
+    // =====================================
 
     await renderAdminProducts();
 
   } catch (error) {
 
-    console.error(error);
+    console.error("Add product error:", error);
 
     message.textContent = error.message;
 
