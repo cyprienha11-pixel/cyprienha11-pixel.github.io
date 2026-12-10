@@ -4050,74 +4050,26 @@ async function renderAdminProducts() {
       div.className = "card";
 
       // PRODUCT IMAGE
-      const imageUrl = product.image || product.image_url || "";
+const imageUrl = product.image || product.image_url || "";
 
-      if (imageUrl) {
+if (imageUrl) {
 
-        const image = document.createElement("img");
+  const image = document.createElement("img");
 
-        image.src = imageUrl;
-        image.alt = product.name || "Product image";
-        image.style.width = "100%";
-        image.style.maxWidth = "300px";
-        image.style.height = "180px";
-        image.style.objectFit = "cover";
-        image.style.borderRadius = "10px";
+  image.src = imageUrl;
+  image.alt = product.name || "Product image";
 
-        div.appendChild(image);
+  image.style.width = "100%";
+  image.style.maxWidth = "300px";
+  image.style.height = "220px";
+  image.style.objectFit = "contain";
+  image.style.objectPosition = "center";
+  image.style.display = "block";
+  image.style.margin = "0 auto 15px";
+  image.style.borderRadius = "10px";
+  image.style.backgroundColor = "#ffffff";
 
-      }
-
-      const title = document.createElement("h3");
-      title.textContent = product.name || "";
-
-      const description = document.createElement("p");
-      description.textContent = product.description || "";
-
-      const price = document.createElement("p");
-      price.textContent =
-        "Price: " + formatRWF(product.price);
-
-      const status = document.createElement("p");
-      status.textContent =
-        "Status: " + (product.active ? "ACTIVE" : "INACTIVE");
-
-      const editButton = document.createElement("button");
-      editButton.textContent = "Edit";
-
-      editButton.addEventListener("click", function() {
-        editAdminProduct(product.id);
-      });
-
-      const toggleButton = document.createElement("button");
-      toggleButton.className = "secondary";
-
-      toggleButton.textContent =
-        product.active ? "Deactivate" : "Activate";
-
-      toggleButton.addEventListener("click", function() {
-        toggleAdminProduct(product.id, !product.active);
-      });
-
-      div.appendChild(title);
-      div.appendChild(description);
-      div.appendChild(price);
-      div.appendChild(status);
-      div.appendChild(editButton);
-      div.appendChild(toggleButton);
-
-      container.appendChild(div);
-
-    });
-
-  } catch (error) {
-
-    console.error("Admin products error:", error);
-
-    container.innerHTML =
-      "<p>Unable to load products. Check admin access.</p>";
-
-  }
+  div.appendChild(image);
 
 }
 
