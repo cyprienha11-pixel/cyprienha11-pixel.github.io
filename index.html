@@ -1099,7 +1099,6 @@ function saveData() {
 
 }
 
-
 // =====================================
 // GENERAL HELPERS
 // =====================================
@@ -1110,6 +1109,10 @@ function formatRWF(amount) {
 
 }
 
+
+// =====================================
+// ESCAPE HTML
+// =====================================
 
 function escapeHTML(value) {
 
@@ -1130,6 +1133,10 @@ function escapeHTML(value) {
 }
 
 
+// =====================================
+// AUTHENTICATION HEADERS
+// =====================================
+
 function authHeaders() {
 
   const headers = {
@@ -1147,16 +1154,30 @@ function authHeaders() {
 }
 
 
+// =====================================
+// API REQUEST
+// SUPPORT JSON AND FORMDATA
+// =====================================
+
 async function apiRequest(path, options = {}) {
+
+  const headers = {
+    ...authHeaders(),
+    ...(options.headers || {})
+  };
+
+  // Allow browser to set Content-Type for image uploads
+  if (options.body instanceof FormData) {
+
+    delete headers["Content-Type"];
+
+  }
 
   const response = await fetch(
     BACKEND_URL + path,
     {
       ...options,
-      headers: {
-        ...authHeaders(),
-        ...(options.headers || {})
-      }
+      headers: headers
     }
   );
 
@@ -1173,6 +1194,8 @@ async function apiRequest(path, options = {}) {
   return data;
 
 }
+
+  
 // =====================================
 // CHECK AGENT APPLICATION STATUS
 // =====================================
