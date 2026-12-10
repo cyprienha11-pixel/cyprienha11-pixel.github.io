@@ -1588,6 +1588,9 @@ async function loginWithPi() {
   try {
 
     if (typeof Pi === "undefined") {
+      else {
+  message.textContent = "PI SDK LOADED SUCCESSFULLY";
+}
       throw new Error("Pi Browser is required to login.");
     }
 
