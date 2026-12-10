@@ -4122,6 +4122,76 @@ async function renderAdminProducts() {
 }
 
   // =====================================
+// PREVIEW PRODUCT IMAGE
+// =====================================
+
+let productImagePreviewURL = null;
+
+function previewProductImage() {
+
+  const input =
+    document.getElementById("newProductImage");
+
+  const preview =
+    document.getElementById("productImagePreview");
+
+  const container =
+    document.getElementById("productImagePreviewContainer");
+
+  const message =
+    document.getElementById("productManagementMessage");
+
+  const file = input.files[0];
+
+  if (!file) {
+    container.style.display = "none";
+    preview.src = "";
+    return;
+  }
+
+  const allowedTypes = [
+    "image/jpeg",
+    "image/png",
+    "image/webp"
+  ];
+
+  if (!allowedTypes.includes(file.type)) {
+
+    alert("Only JPEG, PNG and WebP images are allowed.");
+
+    input.value = "";
+    container.style.display = "none";
+    preview.src = "";
+
+    return;
+  }
+
+  if (file.size > 5 * 1024 * 1024) {
+
+    alert("Image must not exceed 5 MB.");
+
+    input.value = "";
+    container.style.display = "none";
+    preview.src = "";
+
+    return;
+  }
+
+  if (productImagePreviewURL) {
+    URL.revokeObjectURL(productImagePreviewURL);
+  }
+
+  productImagePreviewURL =
+    URL.createObjectURL(file);
+
+  preview.src = productImagePreviewURL;
+
+  container.style.display = "block";
+
+  message.textContent = "Image selected successfully.";
+}
+  
+  // =====================================
 // ADD PRODUCT WITH SUPABASE IMAGE UPLOAD
 // =====================================
 
