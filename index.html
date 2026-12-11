@@ -184,7 +184,6 @@ hr{
 </header>
 
 <div class="container">
-
 <!-- LOGIN VIEW -->
 <section id="loginView" class="view active">
   <div class="card">
@@ -194,7 +193,7 @@ hr{
 
     <button
       type="button"
-      onclick="document.getElementById('loginMessage').textContent='BUTTON CLICKED'; loginWithPi();"
+      onclick="alert('loginWithPi type: ' + typeof loginWithPi);"
     >
       🟣 Login with Pi Network
     </button>
@@ -202,6 +201,7 @@ hr{
     <p id="loginMessage"></p>
   </div>
 </section>
+
 <!-- HOME VIEW -->
 <section id="homeView" class="view">
   <div class="card">
