@@ -192,11 +192,11 @@ hr{
     <p>Connect with Pi Network and start trading.</p>
 
     <button
-      type="button"
-      onclick="alert('loginWithPi type: ' + typeof loginWithPi);"
-    >
-      🟣 Login with Pi Network
-    </button>
+  type="button"
+  onclick="loginWithPi()"
+>
+  🟣 Login with Pi Network
+</button>
 
     <p id="loginMessage"></p>
   </div>
@@ -1577,6 +1577,7 @@ function showView(viewId) {
 // =====================================
 
 async function loginWithPi() {
+
   console.log("LOGIN BUTTON CLICKED");
 
   const message = document.getElementById("loginMessage");
@@ -1588,10 +1589,15 @@ async function loginWithPi() {
   try {
 
     if (typeof Pi === "undefined") {
-      else {
-  message.textContent = "PI SDK LOADED SUCCESSFULLY";
-}
-      throw new Error("Pi Browser is required to login.");
+
+      throw new Error(
+        "Pi SDK is not loaded. Please open AMANA HUB in Pi Browser."
+      );
+
+    }
+
+    if (message) {
+      message.textContent = "Pi SDK loaded successfully.";
     }
 
     Pi.init({
@@ -1612,7 +1618,11 @@ async function loginWithPi() {
           const txid = payment.transaction?.txid;
 
           if (!paymentId || !txid) {
-            throw new Error("Payment ID or transaction ID is missing.");
+
+            throw new Error(
+              "Payment ID or transaction ID is missing."
+            );
+
           }
 
           const response = await fetch(
@@ -1632,12 +1642,18 @@ async function loginWithPi() {
           const result = await response.json();
 
           if (!response.ok || !result.success) {
+
             throw new Error(
-              result.error || "Could not complete previous Pi payment."
+              result.error ||
+              "Could not complete previous Pi payment."
             );
+
           }
 
-          console.log("Previous Pi payment completed:", result);
+          console.log(
+            "Previous Pi payment completed:",
+            result
+          );
 
           alert(
             "Your previous Pi payment has been completed successfully."
@@ -1670,8 +1686,10 @@ async function loginWithPi() {
     const welcome = document.getElementById("welcomeMessage");
 
     if (welcome) {
+
       welcome.textContent =
         "Welcome, @" + currentUser.username;
+
     }
 
     showView("homeView");
@@ -1681,8 +1699,10 @@ async function loginWithPi() {
     console.error("Pi Login Error:", error);
 
     if (message) {
+
       message.textContent =
         error.message || "Login failed. Please try again.";
+
     }
 
     alert(
