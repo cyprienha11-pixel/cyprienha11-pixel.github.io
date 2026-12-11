@@ -1510,6 +1510,9 @@ const VIEW_IDS = [
   "notificationsView"
 ];
 
+// =====================================
+// SHOW APP VIEW
+// =====================================
 
 function showView(viewId) {
 
@@ -1518,14 +1521,13 @@ function showView(viewId) {
     const view = document.getElementById(id);
 
     if (view) {
-
       view.classList.remove("active");
-
     }
 
   });
 
-  const selectedView = document.getElementById(viewId);
+  const selectedView =
+    document.getElementById(viewId);
 
   if (!selectedView) {
 
@@ -1542,9 +1544,15 @@ function showView(viewId) {
 
   if (viewId === "marketplaceView") {
 
-  loadProductsFromNeon();
+    loadProductsFromNeon();
 
-}
+  }
+
+  if (viewId === "cartView") {
+
+    renderCart();
+
+  }
 
   if (viewId === "ordersView") {
 
@@ -1570,7 +1578,7 @@ function showView(viewId) {
 
   }
 
-}
+}    
 
 // =====================================
 // PI NETWORK LOGIN
