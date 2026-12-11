@@ -4045,6 +4045,10 @@ async function updateCustomerOrderStatus(orderId, status) {
 let adminProducts = [];
 
 
+// =====================================
+// RENDER ADMIN PRODUCTS
+// =====================================
+
 async function renderAdminProducts() {
 
   const container =
@@ -4056,17 +4060,21 @@ async function renderAdminProducts() {
 
   try {
 
-    const result = await apiRequest("/api/admin/products");
+    const result =
+      await apiRequest("/api/admin/products");
 
     adminProducts = Array.isArray(result)
       ? result
-      : (Array.isArray(result.products) ? result.products : []);
+      : (Array.isArray(result.products)
+          ? result.products
+          : []);
 
     container.innerHTML = "";
 
     if (adminProducts.length === 0) {
 
-      container.innerHTML = "<p>No products found.</p>";
+      container.innerHTML =
+        "<p>No products found.</p>";
 
       return;
 
@@ -4079,30 +4087,115 @@ async function renderAdminProducts() {
       div.className = "card";
 
       // PRODUCT IMAGE
-const imageUrl = product.image || product.image_url || "";
+      const imageUrl =
+        product.image ||
+        product.image_url ||
+        "";
 
-if (imageUrl) {
+      if (imageUrl) {
 
-  const image = document.createElement("img");
+        const image = document.createElement("img");
 
-  image.src = imageUrl;
-  image.alt = product.name || "Product image";
+        image.src = imageUrl;
+        image.alt = product.name || "Product image";
 
-  image.style.width = "100%";
-  image.style.maxWidth = "300px";
-  image.style.height = "220px";
-  image.style.objectFit = "contain";
-  image.style.objectPosition = "center";
-  image.style.display = "block";
-  image.style.margin = "0 auto 15px";
-  image.style.borderRadius = "10px";
-  image.style.backgroundColor = "#ffffff";
+        image.style.width = "100%";
+        image.style.maxWidth = "300px";
+        image.style.height = "220px";
+        image.style.objectFit = "contain";
+        image.style.display = "block";
+        image.style.margin = "0 auto 15px";
+        image.style.borderRadius = "10px";
+        image.style.backgroundColor = "#ffffff";
 
-  div.appendChild(image);
+        div.appendChild(image);
+
+      }
+
+      // PRODUCT NAME
+      const title = document.createElement("h3");
+
+      title.textContent = product.name || "Unnamed Product";
+
+      div.appendChild(title);
+
+      // PRODUCT DESCRIPTION
+      const description = document.createElement("p");
+
+      description.textContent =
+        product.description || "No description available.";
+
+      div.appendChild(description);
+
+      // PRODUCT PRICE
+      const price = document.createElement("p");
+
+      price.textContent =
+        "Price: " + formatRWF(Number(product.price || 0));
+
+      div.appendChild(price);
+
+      // PRODUCT STATUS
+      const isActive = product.active !== false;
+
+      const status = document.createElement("p");
+
+      status.textContent =
+        isActive ? "Status: ACTIVE" : "Status: INACTIVE";
+
+      div.appendChild(status);
+
+      // EDIT BUTTON
+      const editButton = document.createElement("button");
+
+      editButton.type = "button";
+      editButton.textContent = "✏️ Edit Product";
+
+      editButton.addEventListener("click", function() {
+
+        editAdminProduct(product.id);
+
+      });
+
+      div.appendChild(editButton);
+
+      // ACTIVATE / DEACTIVATE BUTTON
+      const toggleButton = document.createElement("button");
+
+      toggleButton.type = "button";
+
+      toggleButton.textContent =
+        isActive ? "Deactivate Product" : "Activate Product";
+
+      toggleButton.style.marginTop = "8px";
+
+      toggleButton.addEventListener("click", function() {
+
+        toggleAdminProduct(product.id, !isActive);
+
+      });
+
+      div.appendChild(toggleButton);
+
+      container.appendChild(div);
+
+    });
+
+  } catch (error) {
+
+    console.error("Render admin products error:", error);
+
+    container.innerHTML =
+      "<p>Could not load products: " +
+      error.message +
+      "</p>";
+
+  }
 
 }
 
-  // =====================================
+
+// =====================================
 // PREVIEW PRODUCT IMAGE
 // =====================================
 
@@ -4122,12 +4215,17 @@ function previewProductImage() {
   const message =
     document.getElementById("productManagementMessage");
 
+  if (!input || !preview || !container) return;
+
   const file = input.files[0];
 
   if (!file) {
+
     container.style.display = "none";
     preview.src = "";
+
     return;
+
   }
 
   const allowedTypes = [
@@ -4145,6 +4243,7 @@ function previewProductImage() {
     preview.src = "";
 
     return;
+
   }
 
   if (file.size > 5 * 1024 * 1024) {
@@ -4156,10 +4255,13 @@ function previewProductImage() {
     preview.src = "";
 
     return;
+
   }
 
   if (productImagePreviewURL) {
+
     URL.revokeObjectURL(productImagePreviewURL);
+
   }
 
   productImagePreviewURL =
@@ -4169,10 +4271,17 @@ function previewProductImage() {
 
   container.style.display = "block";
 
-  message.textContent = "Image selected successfully.";
+  if (message) {
+
+    message.textContent =
+      "Image selected successfully.";
+
+  }
+
 }
-  
-  // =====================================
+
+
+// =====================================
 // ADD PRODUCT WITH SUPABASE IMAGE UPLOAD
 // =====================================
 
@@ -4196,23 +4305,22 @@ async function addAdminProduct() {
   const message =
     document.getElementById("productManagementMessage");
 
-  // Validate product information
   if (!name || !Number.isFinite(price) || price <= 0) {
 
     alert("Enter a product name and a valid price.");
+
     return;
 
   }
 
-  // Require product image
   if (!imageFile) {
 
     alert("Please select a product image.");
+
     return;
 
   }
 
-  // Validate image type
   const allowedTypes = [
     "image/jpeg",
     "image/png",
@@ -4222,25 +4330,29 @@ async function addAdminProduct() {
   if (!allowedTypes.includes(imageFile.type)) {
 
     alert("Only JPEG, PNG and WebP images are allowed.");
+
     return;
 
   }
 
-  // Validate image size
   if (imageFile.size > 5 * 1024 * 1024) {
 
     alert("Product image must not exceed 5 MB.");
+
     return;
 
   }
 
-  message.textContent = "Uploading product image...";
+  if (message) {
+
+    message.textContent =
+      "Uploading product image...";
+
+  }
 
   try {
 
-    // =====================================
-    // STEP 1: UPLOAD IMAGE TO SUPABASE
-    // =====================================
+    // STEP 1: UPLOAD IMAGE
 
     const formData = new FormData();
 
@@ -4262,11 +4374,14 @@ async function addAdminProduct() {
 
     const imageUrl = uploadResult.imageUrl;
 
-    message.textContent = "Image uploaded. Saving product...";
+    if (message) {
 
-    // =====================================
-    // STEP 2: SAVE PRODUCT TO NEON DATABASE
-    // =====================================
+      message.textContent =
+        "Image uploaded. Saving product...";
+
+    }
+
+    // STEP 2: SAVE PRODUCT
 
     await apiRequest("/api/admin/products", {
 
@@ -4283,9 +4398,7 @@ async function addAdminProduct() {
 
     });
 
-    // =====================================
     // STEP 3: CLEAR FORM
-    // =====================================
 
     document.getElementById("newProductName").value = "";
 
@@ -4302,18 +4415,33 @@ async function addAdminProduct() {
       document.getElementById("productImagePreview");
 
     if (previewContainer) {
+
       previewContainer.style.display = "none";
+
     }
 
     if (previewImage) {
+
       previewImage.src = "";
+
     }
 
-    message.textContent = "Product saved successfully.";
+    if (productImagePreviewURL) {
 
-    // =====================================
-    // STEP 4: REFRESH PRODUCT LIST
-    // =====================================
+      URL.revokeObjectURL(productImagePreviewURL);
+
+      productImagePreviewURL = null;
+
+    }
+
+    if (message) {
+
+      message.textContent =
+        "Product saved successfully.";
+
+    }
+
+    // STEP 4: REFRESH PRODUCTS
 
     await renderAdminProducts();
 
@@ -4321,13 +4449,18 @@ async function addAdminProduct() {
 
     console.error("Add product error:", error);
 
-    message.textContent = error.message;
+    if (message) {
+
+      message.textContent = error.message;
+
+    }
 
     alert("Could not save product: " + error.message);
 
   }
 
 }
+
 
 // =====================================
 // EDIT PRODUCT WITH GALLERY IMAGE
@@ -4336,27 +4469,38 @@ async function addAdminProduct() {
 async function editAdminProduct(id) {
 
   const product = adminProducts.find(function(item) {
+
     return String(item.id) === String(id);
+
   });
 
   if (!product) {
+
     alert("Product not found.");
+
     return;
+
   }
 
-  const name = prompt("Product name:", product.name);
+  const name = prompt(
+    "Product name:",
+    product.name
+  );
+
   if (name === null) return;
 
   const description = prompt(
     "Product description:",
     product.description || ""
   );
+
   if (description === null) return;
 
   const price = prompt(
     "Product price:",
     product.price
   );
+
   if (price === null) return;
 
   const numericPrice = Number(price);
@@ -4366,8 +4510,11 @@ async function editAdminProduct(id) {
     !Number.isFinite(numericPrice) ||
     numericPrice <= 0
   ) {
+
     alert("Please enter a valid name and price.");
+
     return;
+
   }
 
   const changeImage = confirm(
@@ -4375,32 +4522,41 @@ async function editAdminProduct(id) {
   );
 
   const updateData = {
+
     name: name.trim(),
+
     description: description.trim(),
+
     price: numericPrice
+
   };
 
   try {
 
-    // =====================================
     // SELECT IMAGE FROM PHONE GALLERY
-    // =====================================
 
     if (changeImage) {
 
-      const imageInput = document.createElement("input");
+      const imageInput =
+        document.createElement("input");
 
       imageInput.type = "file";
-      imageInput.accept = "image/jpeg,image/png,image/webp";
+
+      imageInput.accept =
+        "image/jpeg,image/png,image/webp";
 
       const imageFile = await new Promise(function(resolve) {
 
         imageInput.onchange = function() {
+
           resolve(imageInput.files[0] || null);
+
         };
 
         imageInput.addEventListener("cancel", function() {
+
           resolve(null);
+
         });
 
         imageInput.click();
@@ -4416,18 +4572,25 @@ async function editAdminProduct(id) {
         ];
 
         if (!allowedTypes.includes(imageFile.type)) {
+
           alert("Only JPEG, PNG and WebP images are allowed.");
+
           return;
+
         }
 
         if (imageFile.size > 5 * 1024 * 1024) {
+
           alert("Image must not exceed 5 MB.");
+
           return;
+
         }
 
-        // Upload image to Supabase
+        // UPLOAD NEW IMAGE
 
         const formData = new FormData();
+
         formData.append("image", imageFile);
 
         const uploadResult = await apiRequest(
@@ -4439,7 +4602,9 @@ async function editAdminProduct(id) {
         );
 
         if (!uploadResult.success || !uploadResult.imageUrl) {
+
           throw new Error("Image upload failed.");
+
         }
 
         updateData.image = uploadResult.imageUrl;
@@ -4448,9 +4613,7 @@ async function editAdminProduct(id) {
 
     }
 
-    // =====================================
     // UPDATE PRODUCT IN NEON
-    // =====================================
 
     await apiRequest(
       "/api/admin/products/" + encodeURIComponent(id),
@@ -4474,15 +4637,19 @@ async function editAdminProduct(id) {
 
 }
 
+
 // =====================================
 // ACTIVATE / DEACTIVATE PRODUCT
 // =====================================
 
 async function toggleAdminProduct(id, active) {
 
-  const action = active ? "activate" : "deactivate";
+  const action =
+    active ? "activate" : "deactivate";
 
-  if (!confirm("Are you sure you want to " + action + " this product?")) {
+  if (!confirm(
+    "Are you sure you want to " + action + " this product?"
+  )) {
 
     return;
 
@@ -4508,11 +4675,14 @@ async function toggleAdminProduct(id, active) {
 
   } catch (error) {
 
+    console.error("Product status error:", error);
+
     alert("Status update failed: " + error.message);
 
   }
 
 }
+  
 // =====================================
 // RENDER MARKETPLACE PRODUCTS
 // =====================================
