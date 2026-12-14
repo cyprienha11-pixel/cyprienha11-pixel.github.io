@@ -2418,8 +2418,7 @@ async function markNotificationAsRead(id) {
 
 }
       
-  
-// =====================================
+ // =====================================
 // LOAD CUSTOMER ORDERS
 // =====================================
 
@@ -2447,6 +2446,20 @@ async function loadMyOrders() {
 
     renderMyOrders(orders);
 
+    // TEMPORARY PI PAYMENT DIAGNOSTICS BUTTON
+    container.insertAdjacentHTML("beforeend", `
+      <button
+        type="button"
+        onclick="diagnoseThamaliPayment()"
+        style="background:#6c2bd9;color:white;padding:12px;border:0;border-radius:8px;margin:12px 0;"
+      >
+        🔍 Check Thamali Payment
+      </button>
+
+      <pre id="paymentDiagnosticResult"
+           style="white-space:pre-wrap;overflow-wrap:anywhere;"></pre>
+    `);
+
   } catch (error) {
 
     console.error("Load orders error:", error);
@@ -2461,6 +2474,54 @@ async function loadMyOrders() {
 
 }
 
+
+// =====================================
+// CHECK THAMALI PAYMENT - READ ONLY
+// =====================================
+
+async function diagnoseThamaliPayment() {
+
+  const output = document.getElementById(
+    "paymentDiagnosticResult"
+  );
+
+  if (!output) return;
+
+  output.textContent = "Checking Pi payment...";
+
+  try {
+
+    const result = await apiRequest(
+      "/api/payments/diagnose",
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+          orderId: "ORDER-1796976154690-f80365b8"
+        })
+      }
+    );
+
+    output.textContent = JSON.stringify(
+      result,
+      null,
+      2
+    );
+
+  } catch (error) {
+
+    console.error("Payment diagnostics error:", error);
+
+    output.textContent =
+      "DIAGNOSTIC ERROR: " + error.message;
+
+  }
+
+} 
+
+  
 // =====================================
 // RENDER CUSTOMER ORDERS
 // =====================================
