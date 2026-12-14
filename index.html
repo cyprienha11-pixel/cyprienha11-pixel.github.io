@@ -2236,17 +2236,51 @@ async function submitTestOrder() {
         },
 
         // PAYMENT CANCELLED
-        onCancel: function(paymentId) {
+onCancel: async function(paymentId) {
 
-          console.log("Payment cancelled:", paymentId);
+  console.log("Payment cancellation received:", paymentId);
 
-          submitTestOrder.inProgress = false;
+  try {
 
-          alert(
-            "Payment was cancelled. Your cart has been preserved."
-          );
+    if (paymentId) {
 
-        },
+      const result = await apiRequest(
+        "/api/payments/cancel",
+        {
+          method: "POST",
+          body: JSON.stringify({
+            paymentId: paymentId
+          })
+        }
+      );
+
+      console.log(
+        "Payment cancellation confirmed:",
+        result
+      );
+
+    }
+
+  } catch (error) {
+
+    console.error(
+      "Payment cancellation verification error:",
+      error
+    );
+
+  } finally {
+
+    submitTestOrder.inProgress = false;
+
+    alert(
+      "Payment cancellation received. " +
+      "Your cart has been preserved. " +
+      "Check your order status before trying again."
+    );
+
+  }
+
+},
 
         // PAYMENT ERROR
         onError: function(error, payment) {
