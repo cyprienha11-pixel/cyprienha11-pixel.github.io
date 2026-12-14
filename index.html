@@ -2883,8 +2883,9 @@ function openOrderDetails(order) {
 
 }
 
-// =====================================
+ // =====================================
 // PAY EXISTING CUSTOMER ORDER WITH PI
+// SUPPORT VERIFIED CANCELLED PAYMENT RETRY
 // =====================================
 
 async function payExistingOrder() {
@@ -2910,23 +2911,45 @@ async function payExistingOrder() {
     return;
   }
 
+  const paymentStatus = String(
+    order.payment_status || "UNPAID"
+  ).toUpperCase();
+
+  // ALLOW ONLY UNPAID OR CANCELLED ORDERS
   if (
-    String(order.payment_status || "UNPAID").toUpperCase()
-    !== "UNPAID"
+    !["UNPAID", "CANCELLED"].includes(paymentStatus)
   ) {
-    alert("This order is not available for a new payment.");
+    alert(
+      "This order is not available for a new payment. Current status: " +
+      paymentStatus
+    );
     return;
   }
 
+  // PREVENT PAYMENT REUSE
   if (order.payment_id) {
-    alert("This order already has a payment ID. Please check its payment status first.");
+    alert(
+      "This order already has a payment ID. Please check its payment status first."
+    );
+    return;
+  }
+
+  // PREVENT PAYMENT AFTER ORDER IS PAID
+  if (
+    String(order.status || "").toUpperCase() === "PAID"
+  ) {
+    alert("This order has already been paid.");
     return;
   }
 
   const orderId = order.id || order.order_id;
   const piAmount = Number(order.pi_amount);
 
-  if (!orderId || !Number.isFinite(piAmount) || piAmount <= 0) {
+  if (
+    !orderId ||
+    !Number.isFinite(piAmount) ||
+    piAmount <= 0
+  ) {
     alert("Order ID or Pi payment amount is invalid.");
     return;
   }
@@ -2958,7 +2981,10 @@ async function payExistingOrder() {
 
       {
 
+        // =====================================
         // SERVER APPROVAL
+        // =====================================
+
         onReadyForServerApproval: async function(paymentId) {
 
           const approval = await apiRequest(
@@ -2972,15 +2998,25 @@ async function payExistingOrder() {
           );
 
           if (!approval.success) {
-            throw new Error("Pi payment approval failed.");
+            throw new Error(
+              "Pi payment approval failed."
+            );
           }
 
           order.payment_id = paymentId;
+          order.payment_status = "APPROVED";
 
-          console.log("Existing order payment approved:", paymentId);
+          console.log(
+            "Existing order payment approved:",
+            paymentId
+          );
+
         },
 
+        // =====================================
         // SERVER COMPLETION
+        // =====================================
+
         onReadyForServerCompletion: async function(paymentId, txid) {
 
           const completion = await apiRequest(
@@ -2998,7 +3034,9 @@ async function payExistingOrder() {
             !completion.success ||
             completion.payment_status !== "COMPLETED"
           ) {
-            throw new Error("Pi payment completion failed.");
+            throw new Error(
+              "Pi payment completion failed."
+            );
           }
 
           order.payment_id = paymentId;
@@ -3016,20 +3054,61 @@ async function payExistingOrder() {
 
         },
 
+        // =====================================
         // PAYMENT CANCELLED
-        onCancel: function(paymentId) {
+        // =====================================
 
-          console.log("Payment cancelled:", paymentId);
+        onCancel: async function(paymentId) {
 
-          payExistingOrder.inProgress = false;
-
-          alert(
-            "Payment cancelled. Your existing order has been preserved."
+          console.log(
+            "Existing order payment cancelled:",
+            paymentId
           );
+
+          try {
+
+            if (paymentId) {
+
+              const cancellation = await apiRequest(
+                "/api/payments/cancel",
+                {
+                  method: "POST",
+                  body: JSON.stringify({
+                    paymentId: paymentId
+                  })
+                }
+              );
+
+              console.log(
+                "Cancellation verification:",
+                cancellation
+              );
+
+            }
+
+          } catch (error) {
+
+            console.error(
+              "Cancellation verification error:",
+              error
+            );
+
+          } finally {
+
+            payExistingOrder.inProgress = false;
+
+            alert(
+              "Payment cancelled. Your existing order has been preserved. Check its payment status before trying again."
+            );
+
+          }
 
         },
 
+        // =====================================
         // PAYMENT ERROR
+        // =====================================
+
         onError: function(error, payment) {
 
           console.error(
@@ -3052,7 +3131,10 @@ async function payExistingOrder() {
 
   } catch (error) {
 
-    console.error("Existing order payment error:", error);
+    console.error(
+      "Existing order payment error:",
+      error
+    );
 
     payExistingOrder.inProgress = false;
 
