@@ -2509,8 +2509,8 @@ async function loadMyOrders() {
 }
 
 
-// =====================================
-// CHECK THAMALI PAYMENT - READ ONLY
+  // =====================================
+// VERIFY & SYNC THAMALI PAYMENT CANCELLATION
 // =====================================
 
 async function diagnoseThamaliPayment() {
@@ -2521,19 +2521,20 @@ async function diagnoseThamaliPayment() {
 
   if (!output) return;
 
-  output.textContent = "Checking Pi payment...";
+  output.textContent =
+    "Verifying payment cancellation with Pi Server...";
 
   try {
 
     const result = await apiRequest(
-      "/api/payments/diagnose",
+      "/api/payments/cancel",
       {
         method: "POST",
         headers: {
           "Content-Type": "application/json"
         },
         body: JSON.stringify({
-          orderId: "ORDER-1796976154690-f80365b8"
+          paymentId: "ZXaWEpqNEYLGPTc7bXVwoNMHpnj7"
         })
       }
     );
@@ -2544,18 +2545,33 @@ async function diagnoseThamaliPayment() {
       2
     );
 
+    if (
+      result.success &&
+      result.payment_status === "CANCELLED"
+    ) {
+
+      output.textContent +=
+        "\n\n✅ Thamali payment cancellation verified.";
+
+      setTimeout(() => {
+        loadMyOrders();
+      }, 2000);
+
+    }
+
   } catch (error) {
 
-    console.error("Payment diagnostics error:", error);
+    console.error(
+      "Payment cancellation verification error:",
+      error
+    );
 
     output.textContent =
-      "DIAGNOSTIC ERROR: " + error.message;
+      "CANCELLATION ERROR: " + error.message;
 
   }
 
-} 
-
-  
+}
 // =====================================
 // RENDER CUSTOMER ORDERS
 // =====================================
