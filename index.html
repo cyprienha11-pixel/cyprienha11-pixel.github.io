@@ -2509,33 +2509,42 @@ async function loadMyOrders() {
 
 }
 
-
-  // =====================================
-// VERIFY & SYNC THAMALI PAYMENT CANCELLATION
+// =====================================
+// CHECK CYPRIEN PAYMENT
+// READ-ONLY VERIFICATION
 // =====================================
 
-async function diagnoseThamaliPayment() {
+async function diagnoseCyprienPayment() {
 
   const output = document.getElementById(
     "paymentDiagnosticResult"
   );
 
-  if (!output) return;
+  if (!output) {
+    alert("Payment diagnostic result area not found.");
+    return;
+  }
 
   output.textContent =
-    "Verifying payment cancellation with Pi Server...";
+    "Checking Cyprien payment with Pi Server...";
 
   try {
 
+    if (!currentAccessToken || !currentUser) {
+      throw new Error(
+        "Please login with Pi Network first."
+      );
+    }
+
     const result = await apiRequest(
-      "/api/payments/cancel",
+      "/api/payments/diagnose",
       {
         method: "POST",
         headers: {
           "Content-Type": "application/json"
         },
         body: JSON.stringify({
-          paymentId: "ZXaWEpqNEYLGPTc7bXVwoNMHpnj7"
+          orderId: "ORDER-1796445606307-2ac213d4"
         })
       }
     );
@@ -2546,33 +2555,25 @@ async function diagnoseThamaliPayment() {
       2
     );
 
-    if (
-      result.success &&
-      result.payment_status === "CANCELLED"
-    ) {
-
+    if (result.success && result.readOnly) {
       output.textContent +=
-        "\n\n✅ Thamali payment cancellation verified.";
-
-      setTimeout(() => {
-        loadMyOrders();
-      }, 2000);
-
+        "\n\n✅ READ-ONLY DIAGNOSTICS COMPLETED.";
     }
 
   } catch (error) {
 
     console.error(
-      "Payment cancellation verification error:",
+      "Cyprien payment diagnostic error:",
       error
     );
 
     output.textContent =
-      "CANCELLATION ERROR: " + error.message;
+      "DIAGNOSTIC ERROR: " + error.message;
 
   }
 
 }
+  
 // =====================================
 // RENDER CUSTOMER ORDERS
 // =====================================
