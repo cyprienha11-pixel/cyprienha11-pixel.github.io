@@ -1159,10 +1159,10 @@ function authHeaders() {
 
 }
 
-
 // =====================================
 // API REQUEST
 // SUPPORT JSON AND FORMDATA
+// SHOW HTTP ERROR DETAILS
 // =====================================
 
 async function apiRequest(path, options = {}) {
@@ -1172,27 +1172,57 @@ async function apiRequest(path, options = {}) {
     ...(options.headers || {})
   };
 
-  // Allow browser to set Content-Type for image uploads
   if (options.body instanceof FormData) {
-
     delete headers["Content-Type"];
+  }
+
+  let response;
+
+  try {
+
+    response = await fetch(
+      BACKEND_URL + path,
+      {
+        ...options,
+        headers: headers
+      }
+    );
+
+  } catch (error) {
+
+    throw new Error(
+      "Network error: " + error.message
+    );
 
   }
 
-  const response = await fetch(
-    BACKEND_URL + path,
-    {
-      ...options,
-      headers: headers
-    }
-  );
+  const responseText = await response.text();
 
-  const data = await response.json().catch(() => ({}));
+  let data = {};
+
+  try {
+
+    data = responseText
+      ? JSON.parse(responseText)
+      : {};
+
+  } catch (error) {
+
+    data = {
+      error: responseText ||
+        "Backend returned an empty response."
+    };
+
+  }
 
   if (!response.ok) {
 
     throw new Error(
-      data.error || data.message || "Request failed."
+      "HTTP " + response.status +
+      ": " +
+      (data.error ||
+       data.message ||
+       "Unknown backend error.")
     );
 
   }
@@ -1201,7 +1231,6 @@ async function apiRequest(path, options = {}) {
 
 }
 
-  
 // =====================================
 // CHECK AGENT APPLICATION STATUS
 // =====================================
