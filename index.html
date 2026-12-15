@@ -2692,6 +2692,7 @@ function filterMyOrders() {
 
 // =====================================
 // OPEN CUSTOMER ORDER DETAILS
+// SUPPORT CANCELLED PAYMENT RETRY
 // =====================================
 
 function openOrderDetails(order) {
@@ -2765,8 +2766,12 @@ function openOrderDetails(order) {
 
   let payButtonHTML = "";
 
+  // ALLOW PAYMENT FOR UNPAID OR CANCELLED ORDERS
+
   if (
-    paymentStatus === "UNPAID" &&
+    ["UNPAID", "CANCELLED"].includes(paymentStatus) &&
+    orderStatus !== "PAID" &&
+    orderStatus !== "REJECTED" &&
     !order.payment_id &&
     piAmount > 0
   ) {
@@ -2788,6 +2793,15 @@ function openOrderDetails(order) {
         ✅ Payment Successfully Completed
       </p>
     `;
+
+  } else if (paymentStatus === "CANCELLED") {
+
+    payButtonHTML = `
+      <p style="color:#b45309; font-weight:bold;">
+        ⚠️ Payment cancelled. Please check order eligibility.
+      </p>
+    `;
+
   }
 
   const paymentHTML = `
